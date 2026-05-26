@@ -1,0 +1,53 @@
+<svg width="1200" height="800" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<style>
+text { font-family: Consolas, 'Courier New', monospace; font-size: 13px; }
+.terminal-bg { fill: #1e1e1e; }
+.terminal-text { fill: #d4d4d4; }
+.terminal-title { fill: #4ec9b0; font-weight: bold; }
+.terminal-header { fill: #ce9178; }
+</style>
+</defs>
+<rect class="terminal-bg" width="1200" height="800" rx="8"/>
+<rect fill="#0d47a1" width="1200" height="30" rx="8"/>
+<circle cx="20" cy="15" r="5" fill="#ff5252"/>
+<circle cx="40" cy="15" r="5" fill="#ffb74d"/>
+<circle cx="60" cy="15" r="5" fill="#4caf50"/>
+<text x="90" y="20" class="terminal-title">pg-log-parser report</text>
+<text x="25" y="50" class="terminal-header">============== Slow Queries ==============</text>
+<text x="25" y="70" class="terminal-text">Fingerprint                                                      Calls     Total(ms)     Max(ms)     Min(ms)</text>
+<text x="25" y="90" class="terminal-header">------------------------------------------------------------------------------------------------------------</text>
+<text x="25" y="110" class="terminal-text">SELECT PV.PATH, DATE_TRUNC($?, PV.VIEWED_AT) AS HOUR,                1       41284.1     41284.1     41284.1</text>
+<text x="25" y="130" class="terminal-text">SELECT AF.USER_ID, AF.ACTIVITY_TYPE, DATE_TRUNC($?, AF.CREA…         1       34812.4     34812.4     34812.4</text>
+<text x="25" y="150" class="terminal-text">SELECT I.ACCOUNT_ID, I.CURRENCY, SUM(I.TOTAL) AS TOTAL_BILL…         1       29881.4     29881.4     29881.4</text>
+<text x="25" y="170" class="terminal-text">SELECT FL.ID, FL.USER_ID, FL.FLAG_REASON, FL.CREATED_AT, U.…         1       28441.1     28441.1     28441.1</text>
+<text x="25" y="190" class="terminal-text">SELECT U.ID, U.EMAIL, U.NAME,                                        1       25112.4     25112.4     25112.4</text>
+<text x="25" y="210" class="terminal-text">SELECT EL.TEMPLATE_NAME, EL.STATUS, COUNT(*) AS COUNT,               1       24112.9     24112.9     24112.9</text>
+<text x="25" y="230" class="terminal-text">SELECT U.COUNTRY, COUNT(DISTINCT U.ID) AS USER_COUNT, COUNT…         1       22441.9     22441.9     22441.9</text>
+<text x="25" y="250" class="terminal-text">SELECT R.ID, R.NAME, R.GENERATED_AT, COUNT(RI.ID) AS ROW_CO…         1       21441.9     21441.9     21441.9</text>
+<text x="25" y="270" class="terminal-text">SELECT A.ID, A.NAME, A.STATUS, P.NAME AS PLAN,                       1       19441.9     19441.9     19441.9</text>
+<text x="25" y="290" class="terminal-text">SELECT U.ID, U.EMAIL, PT.TOKEN, PT.PLATFORM, PT.LAST_USED_AT         1       18812.4     18812.4     18812.4</text>
+<text x="25" y="310" class="terminal-text">SELECT CUSTOMER_ID, DATE_TRUNC($?, CREATED_AT) AS MONTH, SU…         1       18812.3     18812.3     18812.3</text>
+<text x="25" y="330" class="terminal-text">SELECT WEBHOOK_ID, EVENT_TYPE, COUNT(*) AS ATTEMPT_COUNT,            1       17441.3     17441.3     17441.3</text>
+<text x="25" y="350" class="terminal-text">INSERT INTO DAILY_SALES_SUMMARY (REPORT_DATE, PRODUCT_ID, R…         1       16341.1     16341.1     16341.1</text>
+<text x="25" y="370" class="terminal-text">SELECT U.ID, U.EMAIL, COUNT(AF.ID) AS ACTIVITY_COUNT,                1       15441.3     15441.3     15441.3</text>
+<text x="25" y="390" class="terminal-text">SELECT DATE_TRUNC($?, CREATED_AT) AS DAY, COUNT(*) AS SIGNU…         1       14881.2     14881.2     14881.2</text>
+<text x="25" y="410" class="terminal-text">UPDATE ORDER_ITEMS OI                                                1       13882.3     13882.3     13882.3</text>
+<text x="25" y="430" class="terminal-text">WITH MONTHLY AS (                                                    1       13221.4     13221.4     13221.4</text>
+<text x="25" y="450" class="terminal-text">SELECT METRIC_DATE, PAGE_VIEW_COUNT, UNIQUE_VISITOR_COUNT,           1       12441.3     12441.3     12441.3</text>
+<text x="25" y="470" class="terminal-text">SELECT DATE_TRUNC($?, O.CREATED_AT) AS WEEK,                         1       11441.2     11441.2     11441.2</text>
+<text x="25" y="490" class="terminal-text">SELECT P.ID, P.SKU, P.NAME, S.QUANTITY, W.NAME AS WAREHOUSE…         1       11344.2     11344.2     11344.2</text>
+<text x="25" y="510" class="terminal-text"></text>
+<text x="25" y="530" class="terminal-header">============== Autovacuum ==============</text>
+<text x="25" y="550" class="terminal-text">No autovacuum events found.</text>
+<text x="25" y="570" class="terminal-text"></text>
+<text x="25" y="590" class="terminal-header">============== Checkpoints ==============</text>
+<text x="25" y="610" class="terminal-title">Checkpoint events:  29</text>
+<text x="25" y="630" class="terminal-text">Total time (ms):    91396.0</text>
+<text x="25" y="650" class="terminal-text">Avg time (ms):      3151.6</text>
+<text x="25" y="670" class="terminal-text"></text>
+<text x="25" y="690" class="terminal-header">============== Lock Waits / Deadlocks ==============</text>
+<text x="25" y="710" class="terminal-header">=== Lock Waits ===</text>
+<text x="25" y="730" class="terminal-text">Relation                                  LockType             Count   Total(ms)     Max(ms)</text>
+<text x="25" y="750" class="terminal-header">--------------------------------------------------------------------------------------------</text>
+</svg>
