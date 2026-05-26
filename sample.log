@@ -1,0 +1,1008 @@
+2026-05-26 00:00:01.012 IST [1] LOG:  database system was shut down at 2026-05-25 23:59:58 IST
+2026-05-26 00:00:01.045 IST [1] LOG:  entering standby mode
+2026-05-26 00:00:01.089 IST [1] LOG:  redo starts at 0/3A000028
+2026-05-26 00:00:01.102 IST [1] LOG:  consistent recovery state reached at 0/3A0000F0
+2026-05-26 00:00:01.103 IST [1] LOG:  database system is ready to accept read-only connections
+2026-05-26 00:00:02.221 IST [2980] LOG:  autovacuum launcher started
+2026-05-26 00:00:02.334 IST [2981] LOG:  checkpoint starting: immediate force wait
+2026-05-26 00:00:05.112 IST [2981] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=2.778 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB
+2026-05-26 00:00:05.221 IST [1] LOG:  database system is ready to accept connections
+2026-05-26 00:01:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 00:01:03.421 IST [2981] LOG:  checkpoint complete: wrote 412 buffers (2.5%); 0 WAL file(s) added, 0 removed, 1 recycled; write=3.201 s, sync=0.011 s, total=3.418 s; sync files=22, longest=0.005 s, average=0.000 s; distance=8192 kB, estimate=9216 kB
+2026-05-26 00:02:14.441 IST [3001] postgres@appdb LOG:  connection received: host=10.0.1.22 port=54312 user=app_user database=appdb
+2026-05-26 00:02:14.448 IST [3001] postgres@appdb LOG:  connection authorized: user=app_user database=appdb
+2026-05-26 00:02:31.881 IST [3002] postgres@appdb LOG:  connection received: host=10.0.1.23 port=54398 user=app_user database=appdb
+2026-05-26 00:02:31.889 IST [3002] postgres@appdb LOG:  connection authorized: user=app_user database=appdb
+2026-05-26 00:03:10.112 IST [3003] postgres@appdb LOG:  connection received: host=10.0.1.24 port=54401 user=reporting database=appdb
+2026-05-26 00:03:10.119 IST [3003] postgres@appdb LOG:  connection authorized: user=reporting database=appdb
+2026-05-26 00:04:00.001 IST [3004] postgres@appdb LOG:  statement: BEGIN;
+2026-05-26 00:04:00.002 IST [3004] postgres@appdb LOG:  statement: SELECT pg_advisory_lock(12345);
+2026-05-26 00:04:00.112 IST [3005] postgres@appdb LOG:  process 3005 still waiting for AdvisoryLock on 12345 after 1000.001 ms
+2026-05-26 00:04:00.112 IST [3005] postgres@appdb STATEMENT:  SELECT pg_advisory_lock(12345);
+2026-05-26 00:04:05.334 IST [3004] postgres@appdb LOG:  statement: COMMIT;
+2026-05-26 00:04:05.441 IST [3005] postgres@appdb LOG:  process 3005 acquired AdvisoryLock on 12345 after 5440.331 ms
+2026-05-26 00:05:12.344 IST [3102] postgres@appdb LOG:  duration: 5234.112 ms  statement: SELECT u.id, u.email, u.created_at, p.name AS plan_name, COUNT(o.id) AS order_count
+	FROM users u
+	JOIN subscriptions s ON s.user_id = u.id
+	JOIN plans p ON p.id = s.plan_id
+	LEFT JOIN orders o ON o.user_id = u.id
+	WHERE u.active = true AND s.status = 'active'
+	GROUP BY u.id, u.email, u.created_at, p.name
+	ORDER BY order_count DESC
+	LIMIT 100;
+2026-05-26 00:07:44.881 IST [3204] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp3204.0", size 28311552
+2026-05-26 00:07:44.881 IST [3204] postgres@appdb CONTEXT:  while writing to temporary file "base/pgsql_tmp/pgsql_tmp3204.0"
+2026-05-26 00:07:45.110 IST [3204] postgres@appdb LOG:  duration: 8921.774 ms  statement: SELECT product_id, region, SUM(amount) AS total_sales, RANK() OVER (PARTITION BY region ORDER BY SUM(amount) DESC) AS rank
+	FROM sales_transactions
+	WHERE txn_date >= '2026-01-01'
+	GROUP BY product_id, region
+	ORDER BY region, rank;
+2026-05-26 00:09:11.221 IST [3301] postgres@appdb ERROR:  syntax error at or near "FORM"
+2026-05-26 00:09:11.221 IST [3301] postgres@appdb LINE 1: FORM users SELECT id, name;
+2026-05-26 00:09:11.221 IST [3301] postgres@appdb HINT:  Did you mean FROM?
+2026-05-26 00:10:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.orders": index scans: 1
+	pages: 0 removed, 14820 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 18234 removed, 982341 remain, 0 are dead but not yet removable, oldest xmin: 7823412
+	buffer usage: 29847 hits, 1024 misses, 512 dirtied
+	avg read rate: 3.142 MB/s, avg write rate: 1.571 MB/s
+	system usage: CPU: user: 0.42 s, system: 0.08 s, elapsed: 2.601 s
+	WAL usage: 4821 records, 512 full page images, 2.3 MB generated
+2026-05-26 00:11:04.882 IST [3302] postgres@appdb LOG:  duration: 6112.441 ms  statement: SELECT c.id, c.name, COUNT(o.id) AS total_orders, SUM(o.total) AS revenue
+	FROM customers c
+	JOIN orders o ON o.customer_id = c.id
+	WHERE o.created_at >= NOW() - INTERVAL '90 days'
+	GROUP BY c.id, c.name
+	ORDER BY revenue DESC
+	LIMIT 50;
+2026-05-26 00:12:14.334 IST [3303] postgres@appdb ERROR:  duplicate key value violates unique constraint "users_email_key"
+2026-05-26 00:12:14.334 IST [3303] postgres@appdb DETAIL:  Key (email)=(siva@example.com) already exists.
+2026-05-26 00:12:14.334 IST [3303] postgres@appdb STATEMENT:  INSERT INTO users (email, name, created_at) VALUES ('siva@example.com', 'Siva Reddy', NOW());
+2026-05-26 00:13:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.orders": index scans: 0
+	pages: 0 removed, 14820 remain
+	tuples: 0 removed, 982341 remain
+	system usage: CPU: user: 0.21 s, system: 0.02 s, elapsed: 1.112 s
+2026-05-26 00:14:22.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 00:14:25.881 IST [2981] LOG:  checkpoint complete: wrote 891 buffers (5.4%); 0 WAL file(s) added, 0 removed, 2 recycled; write=3.782 s, sync=0.014 s, total=3.879 s; sync files=38, longest=0.008 s, average=0.000 s; distance=14336 kB, estimate=14336 kB
+2026-05-26 00:15:18.441 IST [3401] postgres@appdb LOG:  process 3401 acquired ShareLock on transaction 7823599 after 3241.884 ms
+2026-05-26 00:15:18.441 IST [3401] postgres@appdb CONTEXT:  while updating tuple (0,42) in relation "inventory"
+2026-05-26 00:15:18.441 IST [3401] postgres@appdb STATEMENT:  UPDATE inventory SET quantity = quantity - 1 WHERE product_id = 9912 AND warehouse_id = 3;
+2026-05-26 00:15:20.112 IST [3402] postgres@appdb LOG:  process 3402 still waiting for ShareLock on transaction 7823599 after 1000.001 ms
+2026-05-26 00:15:20.112 IST [3402] postgres@appdb HINT:  See server log for query details.
+2026-05-26 00:15:20.112 IST [3402] postgres@appdb STATEMENT:  UPDATE inventory SET quantity = quantity - 2 WHERE product_id = 9912 AND warehouse_id = 3;
+2026-05-26 00:15:25.334 IST [3402] postgres@appdb LOG:  lock wait timeout: process 3402 still waiting for ShareLock on transaction 7823599 after 5000.223 ms
+2026-05-26 00:15:25.334 IST [3402] postgres@appdb ERROR:  canceling statement due to lock timeout
+2026-05-26 00:15:25.334 IST [3402] postgres@appdb STATEMENT:  UPDATE inventory SET quantity = quantity - 2 WHERE product_id = 9912 AND warehouse_id = 3;
+2026-05-26 00:16:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.sessions": index scans: 2
+	pages: 321 removed, 2920 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 102481 removed, 139402 remain, 0 are dead but not yet removable, oldest xmin: 7823808
+	buffer usage: 6482 hits, 321 misses, 321 dirtied
+	avg read rate: 1.981 MB/s, avg write rate: 1.981 MB/s
+	system usage: CPU: user: 0.22 s, system: 0.04 s, elapsed: 1.291 s
+	WAL usage: 1024 records, 128 full page images, 0.8 MB generated
+2026-05-26 00:17:31.002 IST [3501] postgres@appdb ERROR:  deadlock detected
+2026-05-26 00:17:31.002 IST [3501] postgres@appdb DETAIL:  Process 3501 waits for ShareLock on transaction 7823701; blocked by process 3502.
+	Process 3502 waits for ShareLock on transaction 7823700; blocked by process 3501.
+	Process 3501: UPDATE accounts SET balance = balance - 500 WHERE account_id = 101;
+	Process 3502: UPDATE accounts SET balance = balance - 200 WHERE account_id = 102;
+2026-05-26 00:17:31.002 IST [3501] postgres@appdb HINT:  See server log for query details.
+2026-05-26 00:17:31.002 IST [3501] postgres@appdb CONTEXT:  while updating tuple (3,17) in relation "accounts"
+2026-05-26 00:17:31.002 IST [3501] postgres@appdb STATEMENT:  UPDATE accounts SET balance = balance - 500 WHERE account_id = 101;
+2026-05-26 00:17:31.019 IST [3502] postgres@appdb ERROR:  deadlock detected
+2026-05-26 00:17:31.019 IST [3502] postgres@appdb DETAIL:  Process 3502 waits for ShareLock on transaction 7823700; blocked by process 3501.
+	Process 3501 waits for ShareLock on transaction 7823701; blocked by process 3502.
+	Process 3501: UPDATE accounts SET balance = balance - 500 WHERE account_id = 101;
+	Process 3502: UPDATE accounts SET balance = balance + 200 WHERE account_id = 101;
+2026-05-26 00:17:31.019 IST [3502] postgres@appdb STATEMENT:  UPDATE accounts SET balance = balance + 200 WHERE account_id = 101;
+2026-05-26 00:19:44.112 IST [3601] postgres@appdb FATAL:  remaining connection slots are reserved for non-replication superuser connections
+2026-05-26 00:19:44.112 IST [3601] postgres@appdb DETAIL:  max_connections = 100, reserved_connections = 3, current connections = 98.
+2026-05-26 00:21:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.products": index scans: 1
+	pages: 0 removed, 4821 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 9821 removed, 341280 remain, 0 are dead but not yet removable, oldest xmin: 7824001
+	buffer usage: 14881 hits, 512 misses, 412 dirtied
+	avg read rate: 2.341 MB/s, avg write rate: 1.892 MB/s
+	system usage: CPU: user: 0.31 s, system: 0.05 s, elapsed: 1.741 s
+	WAL usage: 2048 records, 256 full page images, 1.1 MB generated
+2026-05-26 00:22:09.334 IST [3700] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp3700.0", size 67108864
+2026-05-26 00:22:09.334 IST [3700] postgres@appdb WARNING:  temporary file size exceeds temp_file_limit (65536 kB)
+2026-05-26 00:22:11.881 IST [3700] postgres@appdb LOG:  duration: 11344.221 ms  statement: SELECT p.id, p.sku, p.name, s.quantity, w.name AS warehouse, w.region
+	FROM products p
+	JOIN stock s ON s.product_id = p.id
+	JOIN warehouses w ON w.id = s.warehouse_id
+	WHERE p.category_id IN (SELECT id FROM categories WHERE active = true)
+	ORDER BY w.region, p.name;
+2026-05-26 00:23:00.002 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 00:23:03.441 IST [2981] LOG:  checkpoint complete: wrote 329 buffers (2.0%); 0 WAL file(s) added, 0 removed, 1 recycled; write=3.001 s, sync=0.009 s, total=3.226 s; sync files=18, longest=0.003 s, average=0.000 s; distance=6144 kB, estimate=7168 kB
+2026-05-26 00:24:38.441 IST [3801] postgres@appdb ERROR:  invalid input syntax for type integer: "abc"
+2026-05-26 00:24:38.441 IST [3801] postgres@appdb STATEMENT:  SELECT * FROM products WHERE id = 'abc';
+2026-05-26 00:25:14.112 IST [3901] postgres@appdb LOG:  process 3901 still waiting for AccessShareLock on relation 18492 of database 16384 after 1000.112 ms
+2026-05-26 00:25:14.112 IST [3901] postgres@appdb HINT:  See server log for query details.
+2026-05-26 00:25:14.112 IST [3901] postgres@appdb STATEMENT:  SELECT * FROM reports WHERE generated_at > NOW() - INTERVAL '7 days';
+2026-05-26 00:25:19.334 IST [3901] postgres@appdb LOG:  process 3901 acquired AccessShareLock on relation 18492 of database 16384 after 5230.210 ms
+2026-05-26 00:25:19.334 IST [3901] postgres@appdb STATEMENT:  SELECT * FROM reports WHERE generated_at > NOW() - INTERVAL '7 days';
+2026-05-26 00:26:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.notifications": index scans: 1
+	pages: 0 removed, 6214 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 28412 removed, 412881 remain, 0 are dead but not yet removable, oldest xmin: 7824599
+	buffer usage: 19248 hits, 824 misses, 714 dirtied
+	avg read rate: 2.912 MB/s, avg write rate: 2.521 MB/s
+	system usage: CPU: user: 0.48 s, system: 0.09 s, elapsed: 2.241 s
+	WAL usage: 5612 records, 412 full page images, 2.8 MB generated
+2026-05-26 00:27:55.882 IST [4001] postgres@appdb LOG:  duration: 7123.441 ms  statement: WITH RECURSIVE category_tree AS (
+	SELECT id, name, parent_id, 0 AS depth FROM categories WHERE parent_id IS NULL
+	UNION ALL
+	SELECT c.id, c.name, c.parent_id, ct.depth + 1
+	FROM categories c JOIN category_tree ct ON c.parent_id = ct.id
+	)
+	SELECT ct.*, COUNT(p.id) AS product_count
+	FROM category_tree ct
+	LEFT JOIN products p ON p.category_id = ct.id
+	GROUP BY ct.id, ct.name, ct.parent_id, ct.depth
+	ORDER BY ct.depth, ct.name;
+2026-05-26 00:29:12.334 IST [4002] postgres@appdb ERROR:  out of shared memory
+2026-05-26 00:29:12.334 IST [4002] postgres@appdb HINT:  You might need to increase max_locks_per_transaction.
+2026-05-26 00:29:12.334 IST [4002] postgres@appdb STATEMENT:  LOCK TABLE orders, order_items, shipments, invoices, payments, returns, refunds, warehouse_stock IN SHARE ROW EXCLUSIVE MODE;
+2026-05-26 00:30:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.sessions": index scans: 0
+	pages: 0 removed, 2920 remain
+	tuples: 0 removed, 139402 remain
+	system usage: CPU: user: 0.09 s, system: 0.01 s, elapsed: 0.441 s
+2026-05-26 00:31:07.003 IST [4101] postgres@appdb ERROR:  deadlock detected
+2026-05-26 00:31:07.003 IST [4101] postgres@appdb DETAIL:  Process 4101 waits for ShareLock on transaction 7824301; blocked by process 4102.
+	Process 4102 waits for ShareLock on transaction 7824300; blocked by process 4101.
+	Process 4101: UPDATE wallets SET balance = balance - 1000 WHERE user_id = 5512;
+	Process 4102: UPDATE wallets SET balance = balance + 1000 WHERE user_id = 5512;
+2026-05-26 00:31:07.003 IST [4101] postgres@appdb CONTEXT:  while updating tuple (8,3) in relation "wallets"
+2026-05-26 00:31:07.003 IST [4101] postgres@appdb STATEMENT:  UPDATE wallets SET balance = balance - 1000 WHERE user_id = 5512;
+2026-05-26 00:32:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 00:32:03.221 IST [2981] LOG:  checkpoint complete: wrote 748 buffers (4.6%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.912 s, sync=0.013 s, total=3.116 s; sync files=31, longest=0.006 s, average=0.000 s; distance=12288 kB, estimate=13312 kB
+2026-05-26 00:33:44.112 IST [4201] postgres@appdb ERROR:  value too long for type character varying(255)
+2026-05-26 00:33:44.112 IST [4201] postgres@appdb STATEMENT:  INSERT INTO audit_logs (action, payload) VALUES ('UPDATE', repeat('x', 300));
+2026-05-26 00:35:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.events_log": index scans: 3
+	pages: 1204 removed, 28412 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 489231 removed, 3124801 remain, 0 are dead but not yet removable, oldest xmin: 7824412
+	buffer usage: 88241 hits, 2408 misses, 2408 dirtied
+	avg read rate: 4.812 MB/s, avg write rate: 4.812 MB/s
+	system usage: CPU: user: 1.21 s, system: 0.24 s, elapsed: 3.981 s
+	WAL usage: 9822 records, 1204 full page images, 5.8 MB generated
+2026-05-26 00:36:21.229 IST [4301] postgres@appdb LOG:  duration: 9341.221 ms  statement: SELECT u.id, u.name, u.email, SUM(oi.price * oi.quantity) AS lifetime_value
+	FROM users u
+	JOIN orders o ON o.user_id = u.id
+	JOIN order_items oi ON oi.order_id = o.id
+	WHERE o.status = 'completed'
+	GROUP BY u.id, u.name, u.email
+	HAVING SUM(oi.price * oi.quantity) > 10000
+	ORDER BY lifetime_value DESC;
+2026-05-26 00:37:18.881 IST [4302] postgres@appdb FATAL:  password authentication failed for user "app_user"
+2026-05-26 00:37:18.881 IST [4302] postgres@appdb DETAIL:  Connection matched pg_hba.conf line 82: "host appdb app_user 10.0.1.0/24 scram-sha-256"
+2026-05-26 00:38:14.334 IST [4401] postgres@appdb LOG:  process 4401 still waiting for RowExclusiveLock on relation 18512 of database 16384 after 1000.004 ms
+2026-05-26 00:38:14.334 IST [4401] postgres@appdb STATEMENT:  DELETE FROM sessions WHERE last_seen < NOW() - INTERVAL '30 days';
+2026-05-26 00:38:19.441 IST [4401] postgres@appdb LOG:  process 4401 acquired RowExclusiveLock on relation 18512 of database 16384 after 6071.112 ms
+2026-05-26 00:38:19.441 IST [4401] postgres@appdb STATEMENT:  DELETE FROM sessions WHERE last_seen < NOW() - INTERVAL '30 days';
+2026-05-26 00:39:44.119 IST [4501] postgres@appdb ERROR:  column "user_namee" does not exist
+2026-05-26 00:39:44.119 IST [4501] postgres@appdb LINE 1: SELECT user_namee FROM users LIMIT 10;
+2026-05-26 00:39:44.119 IST [4501] postgres@appdb HINT:  Perhaps you meant to reference column "users.user_name".
+2026-05-26 00:40:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.subscriptions": index scans: 1
+	pages: 12 removed, 3841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 4812 removed, 198432 remain, 0 are dead but not yet removable, oldest xmin: 7824511
+	buffer usage: 12441 hits, 412 misses, 312 dirtied
+	avg read rate: 2.112 MB/s, avg write rate: 1.601 MB/s
+	system usage: CPU: user: 0.29 s, system: 0.04 s, elapsed: 1.481 s
+	WAL usage: 3241 records, 298 full page images, 1.5 MB generated
+2026-05-26 00:41:33.882 IST [4601] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp4601.0", size 41943040
+2026-05-26 00:41:35.221 IST [4601] postgres@appdb LOG:  duration: 13882.334 ms  statement: UPDATE order_items oi
+	SET status = 'dispatched', dispatched_at = NOW()
+	FROM orders o
+	WHERE oi.order_id = o.id
+	  AND o.warehouse_id IN (SELECT id FROM warehouses WHERE region = 'South')
+	  AND oi.status = 'packed'
+	  AND o.created_at < NOW() - INTERVAL '2 days';
+2026-05-26 00:42:10.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 00:42:13.334 IST [2981] LOG:  checkpoint complete: wrote 1024 buffers (6.3%); 1 WAL file(s) added, 0 removed, 2 recycled; write=3.121 s, sync=0.019 s, total=3.333 s; sync files=48, longest=0.011 s, average=0.000 s; distance=18432 kB, estimate=18432 kB
+2026-05-26 00:43:28.772 IST [4701] postgres@appdb FATAL:  terminating connection due to administrator command
+2026-05-26 00:43:28.772 IST [4701] postgres@appdb CONTEXT:  while idle in transaction
+2026-05-26 00:44:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.products": index scans: 0
+	pages: 0 removed, 4821 remain
+	tuples: 0 removed, 341280 remain
+	system usage: CPU: user: 0.18 s, system: 0.02 s, elapsed: 0.881 s
+2026-05-26 00:45:19.334 IST [4801] postgres@appdb LOG:  duration: 8812.441 ms  statement: SELECT * FROM events_log
+	WHERE event_type = 'purchase'
+	  AND user_id = ANY(ARRAY(SELECT id FROM users WHERE country = 'IN' AND tier = 'premium'))
+	  AND created_at BETWEEN '2026-05-01' AND '2026-05-26';
+2026-05-26 00:46:34.112 IST [4802] postgres@appdb ERROR:  division by zero
+2026-05-26 00:46:34.112 IST [4802] postgres@appdb STATEMENT:  SELECT total_revenue / total_orders FROM monthly_summary WHERE month = '2026-04-01';
+2026-05-26 00:47:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.payments": index scans: 1
+	pages: 8 removed, 9821 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 14821 removed, 824312 remain, 0 are dead but not yet removable, oldest xmin: 7824612
+	buffer usage: 28441 hits, 812 misses, 712 dirtied
+	avg read rate: 3.441 MB/s, avg write rate: 3.012 MB/s
+	system usage: CPU: user: 0.52 s, system: 0.10 s, elapsed: 2.781 s
+	WAL usage: 6812 records, 624 full page images, 3.4 MB generated
+2026-05-26 00:48:11.882 IST [4901] postgres@appdb LOG:  process 4901 still waiting for ExclusiveLock on relation 18534 of database 16384 after 1000.002 ms
+2026-05-26 00:48:11.882 IST [4901] postgres@appdb HINT:  See server log for query details.
+2026-05-26 00:48:11.882 IST [4901] postgres@appdb STATEMENT:  TRUNCATE TABLE temp_report_cache;
+2026-05-26 00:48:17.441 IST [4901] postgres@appdb LOG:  process 4901 acquired ExclusiveLock on relation 18534 of database 16384 after 6561.119 ms
+2026-05-26 00:48:17.441 IST [4901] postgres@appdb STATEMENT:  TRUNCATE TABLE temp_report_cache;
+2026-05-26 00:49:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 00:49:02.881 IST [2981] LOG:  checkpoint complete: wrote 512 buffers (3.1%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.671 s, sync=0.010 s, total=2.778 s; sync files=24, longest=0.004 s, average=0.000 s; distance=9216 kB, estimate=10240 kB
+2026-05-26 00:50:22.334 IST [5001] postgres@appdb ERROR:  deadlock detected
+2026-05-26 00:50:22.334 IST [5001] postgres@appdb DETAIL:  Process 5001 waits for ShareLock on transaction 7824801; blocked by process 5002.
+	Process 5002 waits for ShareLock on transaction 7824800; blocked by process 5001.
+	Process 5001: UPDATE coupons SET used_count = used_count + 1 WHERE code = 'SAVE20';
+	Process 5002: UPDATE coupons SET max_uses = max_uses - 1 WHERE code = 'SAVE20';
+2026-05-26 00:50:22.334 IST [5001] postgres@appdb CONTEXT:  while updating tuple (2,9) in relation "coupons"
+2026-05-26 00:50:22.334 IST [5001] postgres@appdb STATEMENT:  UPDATE coupons SET used_count = used_count + 1 WHERE code = 'SAVE20';
+2026-05-26 00:51:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.audit_logs": index scans: 2
+	pages: 512 removed, 41280 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 201482 removed, 4812341 remain, 0 are dead but not yet removable, oldest xmin: 7824811
+	buffer usage: 124481 hits, 3512 misses, 3512 dirtied
+	avg read rate: 5.812 MB/s, avg write rate: 5.812 MB/s
+	system usage: CPU: user: 1.82 s, system: 0.38 s, elapsed: 4.812 s
+	WAL usage: 14821 records, 1812 full page images, 8.2 MB generated
+2026-05-26 00:52:44.773 IST [5101] postgres@appdb LOG:  duration: 21441.882 ms  statement: SELECT r.id, r.name, r.generated_at, COUNT(ri.id) AS row_count, SUM(ri.value) AS total_value
+	FROM reports r
+	JOIN report_items ri ON ri.report_id = r.id
+	JOIN report_categories rc ON rc.report_id = r.id
+	WHERE r.status = 'published' AND r.generated_at >= NOW() - INTERVAL '30 days'
+	GROUP BY r.id, r.name, r.generated_at
+	HAVING COUNT(ri.id) > 1000
+	ORDER BY total_value DESC
+	LIMIT 20;
+2026-05-26 00:53:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.audit_logs": index scans: 0
+	pages: 0 removed, 41280 remain
+	tuples: 0 removed, 4812341 remain
+	system usage: CPU: user: 0.64 s, system: 0.07 s, elapsed: 2.221 s
+2026-05-26 00:54:10.334 IST [5201] postgres@appdb FATAL:  could not open file "base/16384/18532": No such file or directory
+2026-05-26 00:54:10.441 IST [1] LOG:  restarting crashed backend
+2026-05-26 00:54:10.441 IST [1] LOG:  sending SIGTERM to process group
+2026-05-26 00:54:10.882 IST [1] LOG:  all server processes terminated; reinitializing
+2026-05-26 00:54:11.012 IST [5301] LOG:  database system was interrupted; last known up at 2026-05-26 00:54:10 IST
+2026-05-26 00:54:11.112 IST [5301] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-05-26 00:54:11.334 IST [5301] LOG:  redo starts at 0/3B00A128
+2026-05-26 00:54:11.892 IST [5301] LOG:  consistent recovery state reached at 0/3B00A200
+2026-05-26 00:54:11.912 IST [5301] LOG:  database system is ready to accept connections
+2026-05-26 00:55:00.001 IST [2980] LOG:  autovacuum launcher started
+2026-05-26 00:56:18.441 IST [5401] postgres@appdb LOG:  duration: 5881.334 ms  statement: SELECT p.id, p.name, AVG(r.rating) AS avg_rating, COUNT(r.id) AS review_count
+	FROM products p
+	LEFT JOIN reviews r ON r.product_id = p.id
+	WHERE p.active = true
+	GROUP BY p.id, p.name
+	HAVING COUNT(r.id) >= 10
+	ORDER BY avg_rating DESC, review_count DESC;
+2026-05-26 00:58:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.reviews": index scans: 1
+	pages: 24 removed, 8812 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 24812 removed, 1282341 remain, 0 are dead but not yet removable, oldest xmin: 7824912
+	buffer usage: 38241 hits, 1412 misses, 1212 dirtied
+	avg read rate: 3.812 MB/s, avg write rate: 3.271 MB/s
+	system usage: CPU: user: 0.68 s, system: 0.12 s, elapsed: 2.941 s
+	WAL usage: 7812 records, 812 full page images, 4.1 MB generated
+2026-05-26 00:59:34.882 IST [5402] postgres@appdb ERROR:  null value in column "order_id" of relation "order_items" violates not-null constraint
+2026-05-26 00:59:34.882 IST [5402] postgres@appdb DETAIL:  Failing row contains (null, 9912, 2, 49.99, 'pending', null).
+2026-05-26 00:59:34.882 IST [5402] postgres@appdb STATEMENT:  INSERT INTO order_items (order_id, product_id, quantity, price, status) VALUES (NULL, 9912, 2, 49.99, 'pending');
+2026-05-26 01:00:00.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:00:03.441 IST [2981] LOG:  checkpoint complete: wrote 614 buffers (3.7%); 0 WAL file(s) added, 0 removed, 1 recycled; write=3.112 s, sync=0.012 s, total=3.238 s; sync files=27, longest=0.005 s, average=0.000 s; distance=10240 kB, estimate=11264 kB
+2026-05-26 01:01:22.119 IST [5501] postgres@appdb LOG:  process 5501 still waiting for ShareLock on transaction 7825001 after 1000.002 ms
+2026-05-26 01:01:22.119 IST [5501] postgres@appdb HINT:  See server log for query details.
+2026-05-26 01:01:22.119 IST [5501] postgres@appdb STATEMENT:  UPDATE shipments SET status = 'in_transit' WHERE id = 88812;
+2026-05-26 01:01:27.334 IST [5501] postgres@appdb LOG:  lock wait timeout: process 5501 still waiting for ShareLock on transaction 7825001 after 5212.881 ms
+2026-05-26 01:01:27.334 IST [5501] postgres@appdb ERROR:  canceling statement due to lock timeout
+2026-05-26 01:01:27.334 IST [5501] postgres@appdb STATEMENT:  UPDATE shipments SET status = 'in_transit' WHERE id = 88812;
+2026-05-26 01:02:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.shipments": index scans: 1
+	pages: 4 removed, 6412 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 8241 removed, 512381 remain, 0 are dead but not yet removable, oldest xmin: 7825101
+	buffer usage: 19841 hits, 612 misses, 512 dirtied
+	avg read rate: 2.541 MB/s, avg write rate: 2.121 MB/s
+	system usage: CPU: user: 0.38 s, system: 0.06 s, elapsed: 1.881 s
+	WAL usage: 4012 records, 324 full page images, 1.9 MB generated
+2026-05-26 01:03:48.772 IST [5601] postgres@appdb LOG:  duration: 6341.112 ms  statement: SELECT s.id, s.tracking_number, s.status, o.created_at, c.name AS customer
+	FROM shipments s
+	JOIN orders o ON o.id = s.order_id
+	JOIN customers c ON c.id = o.customer_id
+	WHERE s.status NOT IN ('delivered','cancelled')
+	  AND o.created_at < NOW() - INTERVAL '5 days'
+	ORDER BY o.created_at ASC;
+2026-05-26 01:05:18.882 IST [5602] postgres@appdb ERROR:  relation "ordr_items" does not exist
+2026-05-26 01:05:18.882 IST [5602] postgres@appdb LINE 1: SELECT * FROM ordr_items WHERE order_id = 10021;
+2026-05-26 01:05:18.882 IST [5602] postgres@appdb HINT:  Perhaps you meant to reference relation "order_items".
+2026-05-26 01:06:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.shipments": index scans: 0
+	pages: 0 removed, 6412 remain
+	tuples: 0 removed, 512381 remain
+	system usage: CPU: user: 0.22 s, system: 0.03 s, elapsed: 1.001 s
+2026-05-26 01:07:11.441 IST [5701] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp5701.0", size 52428800
+2026-05-26 01:07:13.112 IST [5701] postgres@appdb LOG:  duration: 18812.334 ms  statement: SELECT customer_id, DATE_TRUNC('month', created_at) AS month, SUM(total) AS monthly_revenue,
+	LAG(SUM(total)) OVER (PARTITION BY customer_id ORDER BY DATE_TRUNC('month', created_at)) AS prev_month
+	FROM orders
+	WHERE status = 'completed' AND created_at >= '2025-01-01'
+	GROUP BY customer_id, DATE_TRUNC('month', created_at)
+	ORDER BY customer_id, month;
+2026-05-26 01:08:00.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:08:03.119 IST [2981] LOG:  checkpoint complete: wrote 841 buffers (5.1%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.881 s, sync=0.017 s, total=3.119 s; sync files=42, longest=0.009 s, average=0.000 s; distance=15360 kB, estimate=15360 kB
+2026-05-26 01:09:21.334 IST [5801] postgres@appdb ERROR:  deadlock detected
+2026-05-26 01:09:21.334 IST [5801] postgres@appdb DETAIL:  Process 5801 waits for ShareLock on transaction 7825201; blocked by process 5802.
+	Process 5802 waits for ShareLock on transaction 7825200; blocked by process 5801.
+	Process 5801: UPDATE inventory SET reserved = reserved + 1 WHERE sku = 'TSHIRT-L';
+	Process 5802: UPDATE inventory SET quantity = quantity - 1 WHERE sku = 'TSHIRT-L';
+2026-05-26 01:09:21.334 IST [5801] postgres@appdb CONTEXT:  while updating tuple (11,5) in relation "inventory"
+2026-05-26 01:09:21.334 IST [5801] postgres@appdb STATEMENT:  UPDATE inventory SET reserved = reserved + 1 WHERE sku = 'TSHIRT-L';
+2026-05-26 01:09:21.348 IST [5802] postgres@appdb ERROR:  deadlock detected
+2026-05-26 01:09:21.348 IST [5802] postgres@appdb DETAIL:  Process 5802 waits for ShareLock on transaction 7825200; blocked by process 5801.
+	Process 5801 waits for ShareLock on transaction 7825201; blocked by process 5802.
+	Process 5801: UPDATE inventory SET reserved = reserved + 1 WHERE sku = 'TSHIRT-L';
+	Process 5802: UPDATE inventory SET quantity = quantity - 1 WHERE sku = 'TSHIRT-L';
+2026-05-26 01:09:21.348 IST [5802] postgres@appdb STATEMENT:  UPDATE inventory SET quantity = quantity - 1 WHERE sku = 'TSHIRT-L';
+2026-05-26 01:10:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.cart_items": index scans: 1
+	pages: 88 removed, 2841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 38812 removed, 98441 remain, 0 are dead but not yet removable, oldest xmin: 7825301
+	buffer usage: 8241 hits, 412 misses, 312 dirtied
+	avg read rate: 1.812 MB/s, avg write rate: 1.371 MB/s
+	system usage: CPU: user: 0.19 s, system: 0.03 s, elapsed: 1.101 s
+	WAL usage: 2012 records, 148 full page images, 0.9 MB generated
+2026-05-26 01:11:44.334 IST [5901] postgres@appdb FATAL:  remaining connection slots are reserved for non-replication superuser connections
+2026-05-26 01:11:44.334 IST [5901] postgres@appdb DETAIL:  max_connections = 100, reserved_connections = 3, current connections = 98.
+2026-05-26 01:12:29.112 IST [6001] postgres@appdb LOG:  duration: 5012.881 ms  statement: SELECT p.id, p.name, p.price, p.stock_qty, c.name AS category
+	FROM products p
+	JOIN categories c ON c.id = p.category_id
+	WHERE p.stock_qty < p.reorder_threshold
+	ORDER BY (p.reorder_threshold - p.stock_qty) DESC;
+2026-05-26 01:13:14.441 IST [6002] postgres@appdb ERROR:  foreign key constraint "order_items_order_id_fkey" violation
+2026-05-26 01:13:14.441 IST [6002] postgres@appdb DETAIL:  Key (order_id)=(99999) is not present in table "orders".
+2026-05-26 01:13:14.441 IST [6002] postgres@appdb STATEMENT:  INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (99999, 1, 1, 29.99);
+2026-05-26 01:14:00.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:14:02.881 IST [2981] LOG:  checkpoint complete: wrote 412 buffers (2.5%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.581 s, sync=0.011 s, total=2.769 s; sync files=20, longest=0.004 s, average=0.000 s; distance=7168 kB, estimate=8192 kB
+2026-05-26 01:15:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.price_history": index scans: 1
+	pages: 0 removed, 11241 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 21481 removed, 884312 remain, 0 are dead but not yet removable, oldest xmin: 7825412
+	buffer usage: 32441 hits, 881 misses, 781 dirtied
+	avg read rate: 3.112 MB/s, avg write rate: 2.761 MB/s
+	system usage: CPU: user: 0.41 s, system: 0.08 s, elapsed: 2.121 s
+	WAL usage: 5012 records, 412 full page images, 2.4 MB generated
+2026-05-26 01:16:38.882 IST [6101] postgres@appdb LOG:  process 6101 still waiting for RowExclusiveLock on relation 18556 of database 16384 after 1000.001 ms
+2026-05-26 01:16:38.882 IST [6101] postgres@appdb HINT:  See server log for query details.
+2026-05-26 01:16:38.882 IST [6101] postgres@appdb STATEMENT:  UPDATE users SET last_login = NOW() WHERE id = 1234;
+2026-05-26 01:16:44.112 IST [6101] postgres@appdb LOG:  process 6101 acquired RowExclusiveLock on relation 18556 of database 16384 after 6230.881 ms
+2026-05-26 01:16:44.112 IST [6101] postgres@appdb STATEMENT:  UPDATE users SET last_login = NOW() WHERE id = 1234;
+2026-05-26 01:17:52.334 IST [6201] postgres@appdb LOG:  duration: 14881.221 ms  statement: SELECT DATE_TRUNC('day', created_at) AS day, COUNT(*) AS signups,
+	SUM(CASE WHEN referral_code IS NOT NULL THEN 1 ELSE 0 END) AS referral_signups
+	FROM users
+	WHERE created_at >= NOW() - INTERVAL '6 months'
+	GROUP BY DATE_TRUNC('day', created_at)
+	ORDER BY day;
+2026-05-26 01:18:41.119 IST [6202] postgres@appdb ERROR:  permission denied for table billing_accounts
+2026-05-26 01:18:41.119 IST [6202] postgres@appdb STATEMENT:  SELECT * FROM billing_accounts WHERE user_id = 5512;
+2026-05-26 01:19:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.users": index scans: 0
+	pages: 0 removed, 8241 remain
+	tuples: 0 removed, 624812 remain
+	system usage: CPU: user: 0.31 s, system: 0.04 s, elapsed: 1.441 s
+2026-05-26 01:20:22.773 IST [6301] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp6301.0", size 33554432
+2026-05-26 01:20:23.112 IST [6301] postgres@appdb LOG:  duration: 9812.334 ms  statement: SELECT u.id, u.email, u.country, COUNT(DISTINCT s.id) AS sessions,
+	COUNT(DISTINCT o.id) AS orders, SUM(o.total) AS spend
+	FROM users u
+	LEFT JOIN user_sessions s ON s.user_id = u.id
+	LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'completed'
+	WHERE u.created_at >= '2026-01-01'
+	GROUP BY u.id, u.email, u.country;
+2026-05-26 01:21:00.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:21:03.441 IST [2981] LOG:  checkpoint complete: wrote 693 buffers (4.2%); 0 WAL file(s) added, 0 removed, 1 recycled; write=3.221 s, sync=0.015 s, total=3.341 s; sync files=35, longest=0.007 s, average=0.000 s; distance=11264 kB, estimate=12288 kB
+2026-05-26 01:22:14.334 IST [6401] postgres@appdb ERROR:  deadlock detected
+2026-05-26 01:22:14.334 IST [6401] postgres@appdb DETAIL:  Process 6401 waits for ShareLock on transaction 7825601; blocked by process 6402.
+	Process 6402 waits for ShareLock on transaction 7825600; blocked by process 6401.
+	Process 6401: UPDATE promotions SET applied_count = applied_count + 1 WHERE id = 42;
+	Process 6402: UPDATE promotions SET budget_remaining = budget_remaining - 50 WHERE id = 42;
+2026-05-26 01:22:14.334 IST [6401] postgres@appdb CONTEXT:  while updating tuple (6,21) in relation "promotions"
+2026-05-26 01:22:14.334 IST [6401] postgres@appdb STATEMENT:  UPDATE promotions SET applied_count = applied_count + 1 WHERE id = 42;
+2026-05-26 01:23:44.881 IST [6501] postgres@appdb FATAL:  password authentication failed for user "readonly_user"
+2026-05-26 01:23:44.881 IST [6501] postgres@appdb DETAIL:  Connection matched pg_hba.conf line 90: "host appdb readonly_user 10.0.2.0/24 scram-sha-256"
+2026-05-26 01:24:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.return_requests": index scans: 1
+	pages: 2 removed, 1841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 3812 removed, 48241 remain, 0 are dead but not yet removable, oldest xmin: 7825701
+	buffer usage: 7241 hits, 312 misses, 212 dirtied
+	avg read rate: 1.641 MB/s, avg write rate: 1.121 MB/s
+	system usage: CPU: user: 0.18 s, system: 0.03 s, elapsed: 1.201 s
+	WAL usage: 1812 records, 124 full page images, 0.7 MB generated
+2026-05-26 01:25:33.112 IST [6601] postgres@appdb LOG:  duration: 7441.334 ms  statement: SELECT rf.id, rf.amount, rf.reason, o.id AS order_id, u.email
+	FROM refunds rf
+	JOIN orders o ON o.id = rf.order_id
+	JOIN users u ON u.id = o.user_id
+	WHERE rf.status = 'pending' AND rf.created_at < NOW() - INTERVAL '3 days'
+	ORDER BY rf.amount DESC;
+2026-05-26 01:26:12.882 IST [6602] postgres@appdb ERROR:  CHECK constraint "positive_balance" is violated by some row
+2026-05-26 01:26:12.882 IST [6602] postgres@appdb DETAIL:  Failing row contains (5512, -200.00).
+2026-05-26 01:26:12.882 IST [6602] postgres@appdb STATEMENT:  UPDATE wallets SET balance = balance - 200 WHERE user_id = 5512;
+2026-05-26 01:27:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.return_requests": index scans: 0
+	pages: 0 removed, 1841 remain
+	tuples: 0 removed, 48241 remain
+	system usage: CPU: user: 0.07 s, system: 0.01 s, elapsed: 0.441 s
+2026-05-26 01:28:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:28:02.881 IST [2981] LOG:  checkpoint complete: wrote 448 buffers (2.7%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.591 s, sync=0.011 s, total=2.778 s; sync files=22, longest=0.004 s, average=0.000 s; distance=8192 kB, estimate=9216 kB
+2026-05-26 01:29:18.334 IST [6701] postgres@appdb LOG:  process 6701 still waiting for ShareLock on transaction 7825801 after 1000.003 ms
+2026-05-26 01:29:18.334 IST [6701] postgres@appdb HINT:  See server log for query details.
+2026-05-26 01:29:18.334 IST [6701] postgres@appdb STATEMENT:  SELECT * FROM orders WHERE user_id = 1001 FOR UPDATE;
+2026-05-26 01:29:23.441 IST [6701] postgres@appdb LOG:  lock wait timeout: process 6701 still waiting for ShareLock on transaction 7825801 after 5107.112 ms
+2026-05-26 01:29:23.441 IST [6701] postgres@appdb ERROR:  canceling statement due to lock timeout
+2026-05-26 01:29:23.441 IST [6701] postgres@appdb STATEMENT:  SELECT * FROM orders WHERE user_id = 1001 FOR UPDATE;
+2026-05-26 01:30:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.order_status_history": index scans: 1
+	pages: 0 removed, 18821 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 44812 removed, 2481231 remain, 0 are dead but not yet removable, oldest xmin: 7825901
+	buffer usage: 64841 hits, 1821 misses, 1621 dirtied
+	avg read rate: 4.121 MB/s, avg write rate: 3.671 MB/s
+	system usage: CPU: user: 0.81 s, system: 0.16 s, elapsed: 3.281 s
+	WAL usage: 8812 records, 912 full page images, 4.8 MB generated
+2026-05-26 01:31:44.119 IST [6801] postgres@appdb LOG:  duration: 16341.112 ms  statement: INSERT INTO daily_sales_summary (report_date, product_id, region, total_qty, total_revenue)
+	SELECT DATE_TRUNC('day', txn_date), product_id, region, SUM(quantity), SUM(amount)
+	FROM sales_transactions
+	WHERE txn_date = CURRENT_DATE - 1
+	GROUP BY DATE_TRUNC('day', txn_date), product_id, region
+	ON CONFLICT (report_date, product_id, region) DO UPDATE
+	SET total_qty = EXCLUDED.total_qty, total_revenue = EXCLUDED.total_revenue;
+2026-05-26 01:33:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.order_status_history": index scans: 0
+	pages: 0 removed, 18821 remain
+	tuples: 0 removed, 2481231 remain
+	system usage: CPU: user: 0.56 s, system: 0.06 s, elapsed: 1.881 s
+2026-05-26 01:34:12.882 IST [6901] postgres@appdb ERROR:  deadlock detected
+2026-05-26 01:34:12.882 IST [6901] postgres@appdb DETAIL:  Process 6901 waits for ShareLock on transaction 7826001; blocked by process 6902.
+	Process 6902 waits for ShareLock on transaction 7826000; blocked by process 6901.
+	Process 6901: UPDATE loyalty_points SET points = points - 100 WHERE user_id = 7712;
+	Process 6902: UPDATE loyalty_points SET expiry_date = NOW() + INTERVAL '1 year' WHERE user_id = 7712;
+2026-05-26 01:34:12.882 IST [6901] postgres@appdb CONTEXT:  while updating tuple (14,7) in relation "loyalty_points"
+2026-05-26 01:34:12.882 IST [6901] postgres@appdb STATEMENT:  UPDATE loyalty_points SET points = points - 100 WHERE user_id = 7712;
+2026-05-26 01:35:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:35:03.441 IST [2981] LOG:  checkpoint complete: wrote 512 buffers (3.1%); 0 WAL file(s) added, 0 removed, 1 recycled; write=3.001 s, sync=0.012 s, total=3.229 s; sync files=26, longest=0.005 s, average=0.000 s; distance=9216 kB, estimate=10240 kB
+2026-05-26 01:36:18.441 IST [7001] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp7001.0", size 57671680
+2026-05-26 01:36:20.112 IST [7001] postgres@appdb LOG:  duration: 22441.882 ms  statement: SELECT u.country, COUNT(DISTINCT u.id) AS user_count, COUNT(o.id) AS order_count,
+	SUM(o.total) AS total_revenue, AVG(o.total) AS avg_order_value
+	FROM users u
+	LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'completed'
+	GROUP BY u.country
+	ORDER BY total_revenue DESC NULLS LAST;
+2026-05-26 01:37:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.user_addresses": index scans: 1
+	pages: 0 removed, 9841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 12841 removed, 884312 remain, 0 are dead but not yet removable, oldest xmin: 7826101
+	buffer usage: 28841 hits, 741 misses, 641 dirtied
+	avg read rate: 2.841 MB/s, avg write rate: 2.441 MB/s
+	system usage: CPU: user: 0.44 s, system: 0.08 s, elapsed: 2.041 s
+	WAL usage: 5412 records, 448 full page images, 2.6 MB generated
+2026-05-26 01:38:44.334 IST [7101] postgres@appdb FATAL:  terminating connection due to administrator command
+2026-05-26 01:38:44.334 IST [7101] postgres@appdb CONTEXT:  while idle in transaction
+2026-05-26 01:39:21.882 IST [7201] postgres@appdb ERROR:  invalid reference to FROM-clause entry for table "o"
+2026-05-26 01:39:21.882 IST [7201] postgres@appdb LINE 3: WHERE o.user_id = u.id AND o.status = 'completed' AND u.active =...
+2026-05-26 01:39:21.882 IST [7201] postgres@appdb HINT:  There is an entry for table "o", but it cannot be referenced from this part of the query.
+2026-05-26 01:39:21.882 IST [7201] postgres@appdb STATEMENT:  SELECT u.id FROM users u WHERE o.user_id = u.id AND o.status = 'completed' AND u.active = true;
+2026-05-26 01:40:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.user_addresses": index scans: 0
+	pages: 0 removed, 9841 remain
+	tuples: 0 removed, 884312 remain
+	system usage: CPU: user: 0.29 s, system: 0.03 s, elapsed: 1.121 s
+2026-05-26 01:41:14.112 IST [7301] postgres@appdb LOG:  process 7301 still waiting for AccessExclusiveLock on relation 18578 of database 16384 after 1000.003 ms
+2026-05-26 01:41:14.112 IST [7301] postgres@appdb HINT:  See server log for query details.
+2026-05-26 01:41:14.112 IST [7301] postgres@appdb STATEMENT:  ALTER TABLE products ADD COLUMN discount_pct NUMERIC(5,2) DEFAULT 0;
+2026-05-26 01:41:19.334 IST [7301] postgres@appdb LOG:  process 7301 acquired AccessExclusiveLock on relation 18578 of database 16384 after 6224.441 ms
+2026-05-26 01:41:19.334 IST [7301] postgres@appdb STATEMENT:  ALTER TABLE products ADD COLUMN discount_pct NUMERIC(5,2) DEFAULT 0;
+2026-05-26 01:41:19.441 IST [7301] postgres@appdb LOG:  duration: 6341.112 ms  statement: ALTER TABLE products ADD COLUMN discount_pct NUMERIC(5,2) DEFAULT 0;
+2026-05-26 01:42:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:42:03.881 IST [2981] LOG:  checkpoint complete: wrote 1248 buffers (7.6%); 1 WAL file(s) added, 0 removed, 2 recycled; write=3.581 s, sync=0.022 s, total=3.781 s; sync files=56, longest=0.013 s, average=0.000 s; distance=20480 kB, estimate=20480 kB
+2026-05-26 01:43:18.882 IST [7401] postgres@appdb LOG:  duration: 5781.334 ms  statement: SELECT w.id, w.name, w.region, SUM(s.quantity) AS total_stock,
+	COUNT(DISTINCT s.product_id) AS unique_products
+	FROM warehouses w
+	JOIN stock s ON s.warehouse_id = w.id
+	GROUP BY w.id, w.name, w.region
+	ORDER BY total_stock DESC;
+2026-05-26 01:44:33.119 IST [7402] postgres@appdb ERROR:  canceling statement due to conflict with recovery
+2026-05-26 01:44:33.119 IST [7402] postgres@appdb DETAIL:  User was holding a relation lock for too long.
+2026-05-26 01:44:33.119 IST [7402] postgres@appdb STATEMENT:  SELECT * FROM inventory WHERE sku = 'HOODIE-M' FOR SHARE;
+2026-05-26 01:45:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.wishlist_items": index scans: 1
+	pages: 4 removed, 2841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 8241 removed, 184312 remain, 0 are dead but not yet removable, oldest xmin: 7826301
+	buffer usage: 8841 hits, 312 misses, 212 dirtied
+	avg read rate: 1.641 MB/s, avg write rate: 1.121 MB/s
+	system usage: CPU: user: 0.21 s, system: 0.03 s, elapsed: 1.201 s
+	WAL usage: 2012 records, 148 full page images, 0.8 MB generated
+2026-05-26 01:46:44.441 IST [7501] postgres@appdb LOG:  duration: 8221.119 ms  statement: SELECT p.id, p.name, COUNT(oi.id) AS times_ordered, SUM(oi.quantity) AS total_qty_sold
+	FROM products p
+	JOIN order_items oi ON oi.product_id = p.id
+	JOIN orders o ON o.id = oi.order_id
+	WHERE o.created_at >= NOW() - INTERVAL '7 days' AND o.status = 'completed'
+	GROUP BY p.id, p.name
+	ORDER BY total_qty_sold DESC
+	LIMIT 100;
+2026-05-26 01:47:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.wishlist_items": index scans: 0
+	pages: 0 removed, 2841 remain
+	tuples: 0 removed, 184312 remain
+	system usage: CPU: user: 0.12 s, system: 0.01 s, elapsed: 0.641 s
+2026-05-26 01:48:11.334 IST [7601] postgres@appdb ERROR:  deadlock detected
+2026-05-26 01:48:11.334 IST [7601] postgres@appdb DETAIL:  Process 7601 waits for ShareLock on transaction 7826401; blocked by process 7602.
+	Process 7602 waits for ShareLock on transaction 7826400; blocked by process 7601.
+	Process 7601: UPDATE gift_cards SET used_amount = used_amount + 500 WHERE code = 'GC-XMAS24';
+	Process 7602: UPDATE gift_cards SET remaining = remaining - 500 WHERE code = 'GC-XMAS24';
+2026-05-26 01:48:11.334 IST [7601] postgres@appdb CONTEXT:  while updating tuple (4,12) in relation "gift_cards"
+2026-05-26 01:48:11.334 IST [7601] postgres@appdb STATEMENT:  UPDATE gift_cards SET used_amount = used_amount + 500 WHERE code = 'GC-XMAS24';
+2026-05-26 01:49:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:49:02.881 IST [2981] LOG:  checkpoint complete: wrote 381 buffers (2.3%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.681 s, sync=0.010 s, total=2.769 s; sync files=19, longest=0.003 s, average=0.000 s; distance=7168 kB, estimate=8192 kB
+2026-05-26 01:50:22.112 IST [7701] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp7701.0", size 47185920
+2026-05-26 01:50:24.334 IST [7701] postgres@appdb LOG:  duration: 25112.441 ms  statement: SELECT u.id, u.email, u.name,
+	COALESCE(SUM(p.amount) FILTER (WHERE p.status='success'), 0) AS total_paid,
+	COALESCE(SUM(r.amount), 0) AS total_refunded,
+	COUNT(DISTINCT o.id) AS order_count
+	FROM users u
+	LEFT JOIN orders o ON o.user_id = u.id
+	LEFT JOIN payments p ON p.order_id = o.id
+	LEFT JOIN refunds r ON r.order_id = o.id
+	GROUP BY u.id, u.email, u.name
+	HAVING COUNT(DISTINCT o.id) > 0
+	ORDER BY total_paid DESC;
+2026-05-26 01:51:14.882 IST [7801] postgres@appdb ERROR:  no pg_hba.conf entry for host "192.168.100.50", user "dev_user", database "appdb", no encryption
+2026-05-26 01:51:14.882 IST [7801] postgres@appdb HINT:  No match was found in the pg_hba.conf file. Add an entry to pg_hba.conf to allow this connection.
+2026-05-26 01:52:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.tags": index scans: 1
+	pages: 0 removed, 841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1241 removed, 28412 remain, 0 are dead but not yet removable, oldest xmin: 7826501
+	buffer usage: 2841 hits, 112 misses, 82 dirtied
+	avg read rate: 0.981 MB/s, avg write rate: 0.721 MB/s
+	system usage: CPU: user: 0.08 s, system: 0.01 s, elapsed: 0.741 s
+	WAL usage: 812 records, 48 full page images, 0.3 MB generated
+2026-05-26 01:53:38.441 IST [7901] postgres@appdb LOG:  duration: 6881.119 ms  statement: SELECT t.id, t.name, COUNT(pt.product_id) AS product_count
+	FROM tags t
+	JOIN product_tags pt ON pt.tag_id = t.id
+	JOIN products p ON p.id = pt.product_id AND p.active = true
+	GROUP BY t.id, t.name
+	ORDER BY product_count DESC;
+2026-05-26 01:55:11.882 IST [7902] postgres@appdb FATAL:  could not serialize access due to concurrent update
+2026-05-26 01:55:11.882 IST [7902] postgres@appdb STATEMENT:  UPDATE orders SET status = 'shipped' WHERE id = 44412;
+2026-05-26 01:56:00.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 01:56:03.441 IST [2981] LOG:  checkpoint complete: wrote 841 buffers (5.1%); 0 WAL file(s) added, 0 removed, 2 recycled; write=3.221 s, sync=0.016 s, total=3.341 s; sync files=41, longest=0.009 s, average=0.000 s; distance=15360 kB, estimate=15360 kB
+2026-05-26 01:57:22.334 IST [8001] postgres@appdb LOG:  process 8001 still waiting for ExclusiveLock on advisory lock [16384, 99999, 0, 1] after 1000.002 ms
+2026-05-26 01:57:22.334 IST [8001] postgres@appdb HINT:  See server log for query details.
+2026-05-26 01:57:22.334 IST [8001] postgres@appdb STATEMENT:  SELECT pg_advisory_lock(99999);
+2026-05-26 01:57:27.441 IST [8001] postgres@appdb LOG:  process 8001 acquired ExclusiveLock on advisory lock [16384, 99999, 0, 1] after 6109.221 ms
+2026-05-26 01:58:14.882 IST [8101] postgres@appdb LOG:  duration: 19441.882 ms  statement: SELECT a.id, a.name, a.status, p.name AS plan,
+	COUNT(DISTINCT u.id) AS seat_count, SUM(inv.total) AS arr
+	FROM accounts a
+	JOIN plans p ON p.id = a.plan_id
+	JOIN users u ON u.account_id = a.id AND u.active = true
+	LEFT JOIN invoices inv ON inv.account_id = a.id AND inv.status = 'paid'
+	GROUP BY a.id, a.name, a.status, p.name
+	ORDER BY arr DESC NULLS LAST;
+2026-05-26 01:59:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.invoices": index scans: 1
+	pages: 6 removed, 12841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 18412 removed, 1124812 remain, 0 are dead but not yet removable, oldest xmin: 7826601
+	buffer usage: 38841 hits, 1112 misses, 912 dirtied
+	avg read rate: 3.341 MB/s, avg write rate: 2.741 MB/s
+	system usage: CPU: user: 0.58 s, system: 0.11 s, elapsed: 2.481 s
+	WAL usage: 6812 records, 512 full page images, 3.2 MB generated
+2026-05-26 02:00:11.334 IST [8201] postgres@appdb ERROR:  deadlock detected
+2026-05-26 02:00:11.334 IST [8201] postgres@appdb DETAIL:  Process 8201 waits for ShareLock on transaction 7826701; blocked by process 8202.
+	Process 8202 waits for ShareLock on transaction 7826700; blocked by process 8201.
+	Process 8201: UPDATE invoices SET status = 'paid', paid_at = NOW() WHERE id = 88234;
+	Process 8202: UPDATE invoices SET due_date = due_date + INTERVAL '7 days' WHERE id = 88234;
+2026-05-26 02:00:11.334 IST [8201] postgres@appdb CONTEXT:  while updating tuple (19,2) in relation "invoices"
+2026-05-26 02:00:11.334 IST [8201] postgres@appdb STATEMENT:  UPDATE invoices SET status = 'paid', paid_at = NOW() WHERE id = 88234;
+2026-05-26 02:01:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:01:03.119 IST [2981] LOG:  checkpoint complete: wrote 693 buffers (4.2%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.912 s, sync=0.014 s, total=3.019 s; sync files=34, longest=0.007 s, average=0.000 s; distance=11264 kB, estimate=12288 kB
+2026-05-26 02:02:44.119 IST [8301] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp8301.0", size 62914560
+2026-05-26 02:02:44.334 IST [8301] postgres@appdb WARNING:  temporary file size exceeds temp_file_limit (65536 kB)
+2026-05-26 02:02:45.882 IST [8301] postgres@appdb LOG:  duration: 29881.441 ms  statement: SELECT i.account_id, i.currency, SUM(i.total) AS total_billed,
+	SUM(i.total) FILTER (WHERE i.status = 'paid') AS total_paid,
+	SUM(i.total) FILTER (WHERE i.status = 'overdue') AS total_overdue,
+	COUNT(i.id) FILTER (WHERE i.status = 'overdue') AS overdue_count
+	FROM invoices i
+	WHERE i.created_at >= '2026-01-01'
+	GROUP BY i.account_id, i.currency
+	ORDER BY total_overdue DESC NULLS LAST;
+2026-05-26 02:03:18.441 IST [8401] postgres@appdb ERROR:  permission denied for schema internal_reporting
+2026-05-26 02:03:18.441 IST [8401] postgres@appdb STATEMENT:  SELECT * FROM internal_reporting.revenue_by_cohort;
+2026-05-26 02:04:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.coupons": index scans: 1
+	pages: 0 removed, 1241 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 2812 removed, 48412 remain, 0 are dead but not yet removable, oldest xmin: 7826801
+	buffer usage: 4841 hits, 212 misses, 182 dirtied
+	avg read rate: 1.381 MB/s, avg write rate: 1.181 MB/s
+	system usage: CPU: user: 0.14 s, system: 0.02 s, elapsed: 0.881 s
+	WAL usage: 1412 records, 88 full page images, 0.5 MB generated
+2026-05-26 02:05:29.334 IST [8501] postgres@appdb LOG:  process 8501 still waiting for ShareLock on transaction 7826901 after 1000.001 ms
+2026-05-26 02:05:29.334 IST [8501] postgres@appdb STATEMENT:  UPDATE subscriptions SET status = 'expired' WHERE expires_at < NOW() AND status = 'active';
+2026-05-26 02:05:34.441 IST [8501] postgres@appdb LOG:  process 8501 acquired ShareLock on transaction 7826901 after 6112.881 ms
+2026-05-26 02:05:34.441 IST [8501] postgres@appdb STATEMENT:  UPDATE subscriptions SET status = 'expired' WHERE expires_at < NOW() AND status = 'active';
+2026-05-26 02:06:12.882 IST [8601] postgres@appdb LOG:  duration: 11441.221 ms  statement: SELECT DATE_TRUNC('week', o.created_at) AS week,
+	SUM(oi.price * oi.quantity) AS gross_revenue,
+	SUM(oi.price * oi.quantity) - COALESCE(SUM(d.discount_amount), 0) AS net_revenue,
+	COUNT(DISTINCT o.id) AS orders
+	FROM orders o
+	JOIN order_items oi ON oi.order_id = o.id
+	LEFT JOIN discounts d ON d.order_id = o.id
+	WHERE o.status = 'completed' AND o.created_at >= NOW() - INTERVAL '3 months'
+	GROUP BY DATE_TRUNC('week', o.created_at)
+	ORDER BY week;
+2026-05-26 02:07:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.product_variants": index scans: 1
+	pages: 0 removed, 7841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 14812 removed, 624312 remain, 0 are dead but not yet removable, oldest xmin: 7826912
+	buffer usage: 22841 hits, 681 misses, 581 dirtied
+	avg read rate: 2.641 MB/s, avg write rate: 2.261 MB/s
+	system usage: CPU: user: 0.38 s, system: 0.07 s, elapsed: 1.881 s
+	WAL usage: 4812 records, 388 full page images, 2.2 MB generated
+2026-05-26 02:08:33.112 IST [8701] postgres@appdb FATAL:  remaining connection slots are reserved for non-replication superuser connections
+2026-05-26 02:08:33.112 IST [8701] postgres@appdb DETAIL:  max_connections = 100, reserved_connections = 3, current connections = 98.
+2026-05-26 02:09:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:09:03.441 IST [2981] LOG:  checkpoint complete: wrote 624 buffers (3.8%); 0 WAL file(s) added, 0 removed, 1 recycled; write=3.101 s, sync=0.013 s, total=3.221 s; sync files=29, longest=0.006 s, average=0.000 s; distance=10240 kB, estimate=11264 kB
+2026-05-26 02:10:18.441 IST [8801] postgres@appdb ERROR:  deadlock detected
+2026-05-26 02:10:18.441 IST [8801] postgres@appdb DETAIL:  Process 8801 waits for ShareLock on transaction 7827101; blocked by process 8802.
+	Process 8802 waits for ShareLock on transaction 7827100; blocked by process 8801.
+	Process 8801: UPDATE product_variants SET stock = stock - 3 WHERE id = 44112;
+	Process 8802: UPDATE product_variants SET reserved = reserved + 3 WHERE id = 44112;
+2026-05-26 02:10:18.441 IST [8801] postgres@appdb CONTEXT:  while updating tuple (22,8) in relation "product_variants"
+2026-05-26 02:10:18.441 IST [8801] postgres@appdb STATEMENT:  UPDATE product_variants SET stock = stock - 3 WHERE id = 44112;
+2026-05-26 02:11:22.882 IST [8901] postgres@appdb LOG:  duration: 7881.334 ms  statement: SELECT pv.product_id, pv.size, pv.color, pv.sku, pv.stock, pv.reserved,
+	(pv.stock - pv.reserved) AS available
+	FROM product_variants pv
+	WHERE pv.stock - pv.reserved < 10
+	ORDER BY available ASC;
+2026-05-26 02:12:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.product_variants": index scans: 0
+	pages: 0 removed, 7841 remain
+	tuples: 0 removed, 624312 remain
+	system usage: CPU: user: 0.41 s, system: 0.04 s, elapsed: 1.521 s
+2026-05-26 02:13:11.334 IST [9001] postgres@appdb ERROR:  integer out of range
+2026-05-26 02:13:11.334 IST [9001] postgres@appdb STATEMENT:  UPDATE counters SET hit_count = hit_count + 1 WHERE page = '/home';
+2026-05-26 02:14:29.112 IST [9101] postgres@appdb LOG:  process 9101 still waiting for RowExclusiveLock on relation 18612 of database 16384 after 1000.004 ms
+2026-05-26 02:14:29.112 IST [9101] postgres@appdb HINT:  See server log for query details.
+2026-05-26 02:14:29.112 IST [9101] postgres@appdb STATEMENT:  UPDATE product_variants SET stock = stock + 100 WHERE product_id = 2241 AND size = 'M';
+2026-05-26 02:14:35.334 IST [9101] postgres@appdb LOG:  process 9101 acquired RowExclusiveLock on relation 18612 of database 16384 after 6224.222 ms
+2026-05-26 02:14:35.334 IST [9101] postgres@appdb STATEMENT:  UPDATE product_variants SET stock = stock + 100 WHERE product_id = 2241 AND size = 'M';
+2026-05-26 02:15:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:15:03.119 IST [2981] LOG:  checkpoint complete: wrote 448 buffers (2.7%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.791 s, sync=0.011 s, total=2.909 s; sync files=22, longest=0.004 s, average=0.000 s; distance=8192 kB, estimate=9216 kB
+2026-05-26 02:16:44.882 IST [9201] postgres@appdb LOG:  duration: 13221.441 ms  statement: WITH monthly AS (
+	SELECT account_id, DATE_TRUNC('month', paid_at) AS month, SUM(total) AS revenue
+	FROM invoices WHERE status = 'paid' GROUP BY account_id, DATE_TRUNC('month', paid_at)
+	),
+	growth AS (
+	SELECT account_id, month, revenue,
+	LAG(revenue) OVER (PARTITION BY account_id ORDER BY month) AS prev_revenue
+	FROM monthly
+	)
+	SELECT account_id, month, revenue, prev_revenue,
+	ROUND((revenue - prev_revenue) / NULLIF(prev_revenue,0) * 100, 2) AS growth_pct
+	FROM growth WHERE prev_revenue IS NOT NULL
+	ORDER BY growth_pct DESC NULLS LAST LIMIT 20;
+2026-05-26 02:17:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.api_keys": index scans: 1
+	pages: 0 removed, 1841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 2841 removed, 98412 remain, 0 are dead but not yet removable, oldest xmin: 7827201
+	buffer usage: 5841 hits, 212 misses, 182 dirtied
+	avg read rate: 1.481 MB/s, avg write rate: 1.281 MB/s
+	system usage: CPU: user: 0.16 s, system: 0.02 s, elapsed: 0.941 s
+	WAL usage: 1612 records, 92 full page images, 0.6 MB generated
+2026-05-26 02:18:22.334 IST [9301] postgres@appdb ERROR:  could not serialize access due to concurrent update
+2026-05-26 02:18:22.334 IST [9301] postgres@appdb STATEMENT:  UPDATE api_keys SET last_used_at = NOW() WHERE key_hash = 'sha256:aabbcc...';
+2026-05-26 02:19:44.119 IST [9401] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp9401.0", size 35651584
+2026-05-26 02:19:46.882 IST [9401] postgres@appdb LOG:  duration: 17441.334 ms  statement: SELECT webhook_id, event_type, COUNT(*) AS attempt_count,
+	SUM(CASE WHEN response_code = 200 THEN 1 ELSE 0 END) AS successes,
+	SUM(CASE WHEN response_code != 200 THEN 1 ELSE 0 END) AS failures,
+	MAX(attempted_at) AS last_attempt
+	FROM webhook_deliveries
+	WHERE attempted_at >= NOW() - INTERVAL '24 hours'
+	GROUP BY webhook_id, event_type
+	ORDER BY failures DESC;
+2026-05-26 02:20:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.webhook_deliveries": index scans: 2
+	pages: 248 removed, 12481 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 98241 removed, 882341 remain, 0 are dead but not yet removable, oldest xmin: 7827312
+	buffer usage: 38241 hits, 1812 misses, 1612 dirtied
+	avg read rate: 3.841 MB/s, avg write rate: 3.421 MB/s
+	system usage: CPU: user: 0.72 s, system: 0.14 s, elapsed: 2.981 s
+	WAL usage: 7412 records, 712 full page images, 3.8 MB generated
+2026-05-26 02:21:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:21:03.441 IST [2981] LOG:  checkpoint complete: wrote 912 buffers (5.5%); 1 WAL file(s) added, 0 removed, 2 recycled; write=3.221 s, sync=0.018 s, total=3.441 s; sync files=44, longest=0.010 s, average=0.000 s; distance=16384 kB, estimate=16384 kB
+2026-05-26 02:22:18.441 IST [9501] postgres@appdb ERROR:  deadlock detected
+2026-05-26 02:22:18.441 IST [9501] postgres@appdb DETAIL:  Process 9501 waits for ShareLock on transaction 7827401; blocked by process 9502.
+	Process 9502 waits for ShareLock on transaction 7827400; blocked by process 9501.
+	Process 9501: UPDATE feature_flags SET enabled_count = enabled_count + 1 WHERE flag = 'new_checkout';
+	Process 9502: UPDATE feature_flags SET rollout_pct = rollout_pct + 5 WHERE flag = 'new_checkout';
+2026-05-26 02:22:18.441 IST [9501] postgres@appdb CONTEXT:  while updating tuple (1,4) in relation "feature_flags"
+2026-05-26 02:22:18.441 IST [9501] postgres@appdb STATEMENT:  UPDATE feature_flags SET enabled_count = enabled_count + 1 WHERE flag = 'new_checkout';
+2026-05-26 02:23:44.882 IST [9601] postgres@appdb LOG:  duration: 8441.119 ms  statement: SELECT f.flag, f.rollout_pct, COUNT(uf.user_id) AS enrolled_users
+	FROM feature_flags f
+	LEFT JOIN user_feature_flags uf ON uf.flag = f.flag AND uf.enabled = true
+	GROUP BY f.flag, f.rollout_pct
+	ORDER BY enrolled_users DESC;
+2026-05-26 02:24:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.webhook_deliveries": index scans: 0
+	pages: 0 removed, 12481 remain
+	tuples: 0 removed, 882341 remain
+	system usage: CPU: user: 0.48 s, system: 0.05 s, elapsed: 1.681 s
+2026-05-26 02:25:11.334 IST [9701] postgres@appdb FATAL:  terminating connection due to administrator command
+2026-05-26 02:25:11.334 IST [9701] postgres@appdb CONTEXT:  while idle in transaction
+2026-05-26 02:26:29.112 IST [9801] postgres@appdb LOG:  process 9801 still waiting for ShareLock on transaction 7827501 after 1000.003 ms
+2026-05-26 02:26:29.112 IST [9801] postgres@appdb HINT:  See server log for query details.
+2026-05-26 02:26:29.112 IST [9801] postgres@appdb STATEMENT:  UPDATE user_feature_flags SET enabled = false WHERE flag = 'new_checkout' AND user_id = 8812;
+2026-05-26 02:26:34.441 IST [9801] postgres@appdb LOG:  lock wait timeout: process 9801 still waiting for ShareLock on transaction 7827501 after 5328.881 ms
+2026-05-26 02:26:34.441 IST [9801] postgres@appdb ERROR:  canceling statement due to lock timeout
+2026-05-26 02:26:34.441 IST [9801] postgres@appdb STATEMENT:  UPDATE user_feature_flags SET enabled = false WHERE flag = 'new_checkout' AND user_id = 8812;
+2026-05-26 02:27:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.search_queries": index scans: 1
+	pages: 382 removed, 19841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 148241 removed, 2841312 remain, 0 are dead but not yet removable, oldest xmin: 7827601
+	buffer usage: 58241 hits, 2124 misses, 2124 dirtied
+	avg read rate: 4.441 MB/s, avg write rate: 4.441 MB/s
+	system usage: CPU: user: 1.12 s, system: 0.22 s, elapsed: 3.781 s
+	WAL usage: 11412 records, 1248 full page images, 6.4 MB generated
+2026-05-26 02:28:18.882 IST [9901] postgres@appdb LOG:  duration: 5641.441 ms  statement: SELECT query_text, COUNT(*) AS frequency, AVG(result_count) AS avg_results
+	FROM search_queries
+	WHERE searched_at >= NOW() - INTERVAL '7 days' AND result_count = 0
+	GROUP BY query_text
+	ORDER BY frequency DESC
+	LIMIT 50;
+2026-05-26 02:29:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:29:03.112 IST [2981] LOG:  checkpoint complete: wrote 541 buffers (3.3%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.881 s, sync=0.011 s, total=2.999 s; sync files=26, longest=0.005 s, average=0.000 s; distance=9216 kB, estimate=10240 kB
+2026-05-26 02:30:14.334 IST [10001] postgres@appdb ERROR:  could not open relation with OID 184812
+2026-05-26 02:30:14.334 IST [10001] postgres@appdb CONTEXT:  while scanning index "idx_search_queries_ts" on table "search_queries"
+2026-05-26 02:31:22.112 IST [10101] postgres@appdb LOG:  duration: 9881.221 ms  statement: SELECT s.id, s.query_text, s.searched_at, u.email
+	FROM search_queries s
+	JOIN users u ON u.id = s.user_id
+	WHERE s.searched_at >= NOW() - INTERVAL '1 hour'
+	ORDER BY s.searched_at DESC;
+2026-05-26 02:32:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.email_logs": index scans: 1
+	pages: 124 removed, 22481 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 48241 removed, 3284312 remain, 0 are dead but not yet removable, oldest xmin: 7827712
+	buffer usage: 68441 hits, 1948 misses, 1748 dirtied
+	avg read rate: 3.981 MB/s, avg write rate: 3.581 MB/s
+	system usage: CPU: user: 0.88 s, system: 0.17 s, elapsed: 3.281 s
+	WAL usage: 8812 records, 912 full page images, 5.1 MB generated
+2026-05-26 02:33:41.441 IST [10201] postgres@appdb ERROR:  deadlock detected
+2026-05-26 02:33:41.441 IST [10201] postgres@appdb DETAIL:  Process 10201 waits for ShareLock on transaction 7827801; blocked by process 10202.
+	Process 10202 waits for ShareLock on transaction 7827800; blocked by process 10201.
+	Process 10201: UPDATE email_logs SET status = 'sent' WHERE id = 124412;
+	Process 10202: UPDATE email_logs SET retry_count = retry_count + 1 WHERE id = 124412;
+2026-05-26 02:33:41.441 IST [10201] postgres@appdb CONTEXT:  while updating tuple (28,3) in relation "email_logs"
+2026-05-26 02:33:41.441 IST [10201] postgres@appdb STATEMENT:  UPDATE email_logs SET status = 'sent' WHERE id = 124412;
+2026-05-26 02:34:18.882 IST [10301] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp10301.0", size 44040192
+2026-05-26 02:34:21.119 IST [10301] postgres@appdb LOG:  duration: 24112.882 ms  statement: SELECT el.template_name, el.status, COUNT(*) AS count,
+	AVG(el.open_delay_seconds) AS avg_open_delay,
+	SUM(CASE WHEN el.opened_at IS NOT NULL THEN 1 ELSE 0 END) AS opens,
+	SUM(CASE WHEN el.clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks
+	FROM email_logs el
+	WHERE el.sent_at >= '2026-05-01' AND el.status != 'bounced'
+	GROUP BY el.template_name, el.status
+	ORDER BY count DESC;
+2026-05-26 02:35:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.email_logs": index scans: 0
+	pages: 0 removed, 22481 remain
+	tuples: 0 removed, 3284312 remain
+	system usage: CPU: user: 0.74 s, system: 0.08 s, elapsed: 2.441 s
+2026-05-26 02:36:29.334 IST [10401] postgres@appdb FATAL:  password authentication failed for user "analytics_user"
+2026-05-26 02:36:29.334 IST [10401] postgres@appdb DETAIL:  Connection matched pg_hba.conf line 95: "host appdb analytics_user 10.0.3.0/24 scram-sha-256"
+2026-05-26 02:37:00.001 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:37:03.441 IST [2981] LOG:  checkpoint complete: wrote 384 buffers (2.3%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.781 s, sync=0.010 s, total=2.891 s; sync files=20, longest=0.004 s, average=0.000 s; distance=7168 kB, estimate=8192 kB
+2026-05-26 02:38:11.882 IST [10501] postgres@appdb LOG:  process 10501 still waiting for ShareLock on transaction 7827901 after 1000.002 ms
+2026-05-26 02:38:11.882 IST [10501] postgres@appdb HINT:  See server log for query details.
+2026-05-26 02:38:11.882 IST [10501] postgres@appdb STATEMENT:  UPDATE notification_preferences SET email_enabled = false WHERE user_id = 5512;
+2026-05-26 02:38:17.441 IST [10501] postgres@appdb LOG:  process 10501 acquired ShareLock on transaction 7827901 after 6558.119 ms
+2026-05-26 02:38:17.441 IST [10501] postgres@appdb STATEMENT:  UPDATE notification_preferences SET email_enabled = false WHERE user_id = 5512;
+2026-05-26 02:39:44.334 IST [10601] postgres@appdb LOG:  duration: 6812.441 ms  statement: SELECT u.id, u.email, np.email_enabled, np.sms_enabled, np.push_enabled,
+	COUNT(n.id) AS unread_notifications
+	FROM users u
+	JOIN notification_preferences np ON np.user_id = u.id
+	LEFT JOIN notifications n ON n.user_id = u.id AND n.read_at IS NULL
+	WHERE u.active = true
+	GROUP BY u.id, u.email, np.email_enabled, np.sms_enabled, np.push_enabled
+	HAVING COUNT(n.id) > 50;
+2026-05-26 02:40:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.push_tokens": index scans: 1
+	pages: 28 removed, 4841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 11412 removed, 384312 remain, 0 are dead but not yet removable, oldest xmin: 7827912
+	buffer usage: 14841 hits, 512 misses, 412 dirtied
+	avg read rate: 2.381 MB/s, avg write rate: 1.921 MB/s
+	system usage: CPU: user: 0.34 s, system: 0.06 s, elapsed: 1.681 s
+	WAL usage: 3812 records, 284 full page images, 1.7 MB generated
+2026-05-26 02:41:18.441 IST [10701] postgres@appdb ERROR:  deadlock detected
+2026-05-26 02:41:18.441 IST [10701] postgres@appdb DETAIL:  Process 10701 waits for ShareLock on transaction 7828001; blocked by process 10702.
+	Process 10702 waits for ShareLock on transaction 7828000; blocked by process 10701.
+	Process 10701: UPDATE push_tokens SET is_active = false WHERE token = 'ExponentPushToken[abc]';
+	Process 10702: UPDATE push_tokens SET last_used_at = NOW() WHERE token = 'ExponentPushToken[abc]';
+2026-05-26 02:41:18.441 IST [10701] postgres@appdb CONTEXT:  while updating tuple (32,6) in relation "push_tokens"
+2026-05-26 02:41:18.441 IST [10701] postgres@appdb STATEMENT:  UPDATE push_tokens SET is_active = false WHERE token = 'ExponentPushToken[abc]';
+2026-05-26 02:42:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:42:03.119 IST [2981] LOG:  checkpoint complete: wrote 762 buffers (4.6%); 0 WAL file(s) added, 0 removed, 2 recycled; write=3.001 s, sync=0.015 s, total=3.119 s; sync files=37, longest=0.008 s, average=0.000 s; distance=13312 kB, estimate=13312 kB
+2026-05-26 02:43:29.882 IST [10801] postgres@appdb LOG:  duration: 18812.441 ms  statement: SELECT u.id, u.email, pt.token, pt.platform, pt.last_used_at
+	FROM users u
+	JOIN push_tokens pt ON pt.user_id = u.id AND pt.is_active = true
+	WHERE pt.last_used_at < NOW() - INTERVAL '90 days'
+	ORDER BY pt.last_used_at ASC;
+2026-05-26 02:44:11.334 IST [10901] postgres@appdb FATAL:  terminating connection due to administrator command
+2026-05-26 02:44:11.334 IST [10901] postgres@appdb CONTEXT:  while idle in transaction
+2026-05-26 02:45:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.device_fingerprints": index scans: 1
+	pages: 8 removed, 8841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 16812 removed, 824312 remain, 0 are dead but not yet removable, oldest xmin: 7828101
+	buffer usage: 26841 hits, 712 misses, 612 dirtied
+	avg read rate: 2.741 MB/s, avg write rate: 2.361 MB/s
+	system usage: CPU: user: 0.44 s, system: 0.08 s, elapsed: 2.041 s
+	WAL usage: 5212 records, 412 full page images, 2.5 MB generated
+2026-05-26 02:46:22.119 IST [11001] postgres@appdb LOG:  duration: 7112.334 ms  statement: SELECT df.fingerprint, df.user_agent, df.ip_address, COUNT(DISTINCT u.id) AS user_count
+	FROM device_fingerprints df
+	JOIN users u ON u.id = df.user_id
+	WHERE df.flagged = true OR df.risk_score > 80
+	GROUP BY df.fingerprint, df.user_agent, df.ip_address
+	ORDER BY user_count DESC;
+2026-05-26 02:47:33.441 IST [11002] postgres@appdb ERROR:  function pg_trgm_similarity(unknown, unknown) does not exist
+2026-05-26 02:47:33.441 IST [11002] postgres@appdb LINE 1: SELECT pg_trgm_similarity(name, 'siva') FROM users;
+2026-05-26 02:47:33.441 IST [11002] postgres@appdb HINT:  Did you mean to call function similarity(text, text)? Ensure the pg_trgm extension is installed.
+2026-05-26 02:48:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.device_fingerprints": index scans: 0
+	pages: 0 removed, 8841 remain
+	tuples: 0 removed, 824312 remain
+	system usage: CPU: user: 0.39 s, system: 0.04 s, elapsed: 1.441 s
+2026-05-26 02:49:18.882 IST [11101] postgres@appdb LOG:  process 11101 still waiting for AccessExclusiveLock on relation 18642 of database 16384 after 1000.003 ms
+2026-05-26 02:49:18.882 IST [11101] postgres@appdb HINT:  See server log for query details.
+2026-05-26 02:49:18.882 IST [11101] postgres@appdb STATEMENT:  CREATE INDEX CONCURRENTLY idx_orders_user_status ON orders(user_id, status);
+2026-05-26 02:49:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:49:03.441 IST [2981] LOG:  checkpoint complete: wrote 513 buffers (3.1%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.891 s, sync=0.011 s, total=2.991 s; sync files=25, longest=0.005 s, average=0.000 s; distance=9216 kB, estimate=10240 kB
+2026-05-26 02:49:24.112 IST [11101] postgres@appdb LOG:  process 11101 acquired AccessExclusiveLock on relation 18642 of database 16384 after 6231.221 ms
+2026-05-26 02:49:24.112 IST [11101] postgres@appdb STATEMENT:  CREATE INDEX CONCURRENTLY idx_orders_user_status ON orders(user_id, status);
+2026-05-26 02:50:44.334 IST [11201] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp11201.0", size 52428800
+2026-05-26 02:50:46.882 IST [11201] postgres@appdb LOG:  duration: 28441.112 ms  statement: SELECT fl.id, fl.user_id, fl.flag_reason, fl.created_at, u.email, u.country,
+	COUNT(o.id) AS order_count, SUM(o.total) AS lifetime_value
+	FROM flagged_users fl
+	JOIN users u ON u.id = fl.user_id
+	LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'completed'
+	GROUP BY fl.id, fl.user_id, fl.flag_reason, fl.created_at, u.email, u.country
+	ORDER BY lifetime_value DESC NULLS LAST;
+2026-05-26 02:51:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.flagged_users": index scans: 1
+	pages: 0 removed, 1241 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 2412 removed, 48241 remain, 0 are dead but not yet removable, oldest xmin: 7828201
+	buffer usage: 4841 hits, 212 misses, 182 dirtied
+	avg read rate: 1.381 MB/s, avg write rate: 1.181 MB/s
+	system usage: CPU: user: 0.14 s, system: 0.02 s, elapsed: 0.881 s
+	WAL usage: 1412 records, 88 full page images, 0.5 MB generated
+2026-05-26 02:52:11.441 IST [11301] postgres@appdb ERROR:  deadlock detected
+2026-05-26 02:52:11.441 IST [11301] postgres@appdb DETAIL:  Process 11301 waits for ShareLock on transaction 7828301; blocked by process 11302.
+	Process 11302 waits for ShareLock on transaction 7828300; blocked by process 11301.
+	Process 11301: UPDATE fraud_scores SET score = score + 10 WHERE user_id = 9921;
+	Process 11302: UPDATE fraud_scores SET last_checked = NOW() WHERE user_id = 9921;
+2026-05-26 02:52:11.441 IST [11301] postgres@appdb CONTEXT:  while updating tuple (38,11) in relation "fraud_scores"
+2026-05-26 02:52:11.441 IST [11301] postgres@appdb STATEMENT:  UPDATE fraud_scores SET score = score + 10 WHERE user_id = 9921;
+2026-05-26 02:53:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:53:03.441 IST [2981] LOG:  checkpoint complete: wrote 693 buffers (4.2%); 0 WAL file(s) added, 0 removed, 2 recycled; write=3.001 s, sync=0.014 s, total=3.119 s; sync files=34, longest=0.007 s, average=0.000 s; distance=11264 kB, estimate=12288 kB
+2026-05-26 02:54:29.882 IST [11401] postgres@appdb LOG:  duration: 11221.334 ms  statement: SELECT u.id, u.email, fs.score, fs.last_checked,
+	COUNT(fl.id) AS flag_count, MAX(fl.created_at) AS last_flagged
+	FROM users u
+	JOIN fraud_scores fs ON fs.user_id = u.id
+	LEFT JOIN flagged_users fl ON fl.user_id = u.id
+	WHERE fs.score > 70
+	GROUP BY u.id, u.email, fs.score, fs.last_checked
+	ORDER BY fs.score DESC;
+2026-05-26 02:55:18.334 IST [11402] postgres@appdb FATAL:  remaining connection slots are reserved for non-replication superuser connections
+2026-05-26 02:55:18.334 IST [11402] postgres@appdb DETAIL:  max_connections = 100, reserved_connections = 3, current connections = 98.
+2026-05-26 02:56:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.kyc_verifications": index scans: 1
+	pages: 2 removed, 3841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 6412 removed, 284312 remain, 0 are dead but not yet removable, oldest xmin: 7828401
+	buffer usage: 11841 hits, 412 misses, 312 dirtied
+	avg read rate: 2.141 MB/s, avg write rate: 1.621 MB/s
+	system usage: CPU: user: 0.28 s, system: 0.05 s, elapsed: 1.481 s
+	WAL usage: 3212 records, 248 full page images, 1.4 MB generated
+2026-05-26 02:57:44.441 IST [11501] postgres@appdb LOG:  duration: 7441.882 ms  statement: SELECT kv.user_id, kv.status, kv.submitted_at, kv.verified_at,
+	u.email, u.country
+	FROM kyc_verifications kv
+	JOIN users u ON u.id = kv.user_id
+	WHERE kv.status = 'pending' AND kv.submitted_at < NOW() - INTERVAL '2 days'
+	ORDER BY kv.submitted_at ASC;
+2026-05-26 02:58:12.882 IST [11502] postgres@appdb ERROR:  canceling autovacuum task
+2026-05-26 02:58:12.882 IST [11502] postgres@appdb CONTEXT:  automatic vacuum of table "appdb.public.activity_feed"
+2026-05-26 02:59:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 02:59:03.112 IST [2981] LOG:  checkpoint complete: wrote 448 buffers (2.7%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.801 s, sync=0.011 s, total=2.901 s; sync files=22, longest=0.004 s, average=0.000 s; distance=8192 kB, estimate=9216 kB
+2026-05-26 03:00:11.441 IST [11601] postgres@appdb LOG:  process 11601 still waiting for RowExclusiveLock on relation 18672 of database 16384 after 1000.001 ms
+2026-05-26 03:00:11.441 IST [11601] postgres@appdb HINT:  See server log for query details.
+2026-05-26 03:00:11.441 IST [11601] postgres@appdb STATEMENT:  INSERT INTO activity_feed (user_id, activity_type, metadata, created_at) VALUES (5512, 'purchase', '{"order_id":99812}', NOW());
+2026-05-26 03:00:17.334 IST [11601] postgres@appdb LOG:  process 11601 acquired RowExclusiveLock on relation 18672 of database 16384 after 6892.441 ms
+2026-05-26 03:00:17.334 IST [11601] postgres@appdb STATEMENT:  INSERT INTO activity_feed (user_id, activity_type, metadata, created_at) VALUES (5512, 'purchase', '{"order_id":99812}', NOW());
+2026-05-26 03:01:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.activity_feed": index scans: 3
+	pages: 2841 removed, 82481 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1124812 removed, 9284312 remain, 0 are dead but not yet removable, oldest xmin: 7828501
+	buffer usage: 248841 hits, 8124 misses, 8124 dirtied
+	avg read rate: 7.812 MB/s, avg write rate: 7.812 MB/s
+	system usage: CPU: user: 3.81 s, system: 0.78 s, elapsed: 8.441 s
+	WAL usage: 34812 records, 4841 full page images, 18.4 MB generated
+2026-05-26 03:02:44.882 IST [11701] postgres@appdb LOG:  duration: 15441.334 ms  statement: SELECT u.id, u.email, COUNT(af.id) AS activity_count,
+	MAX(af.created_at) AS last_active,
+	STRING_AGG(DISTINCT af.activity_type, ', ') AS activity_types
+	FROM users u
+	JOIN activity_feed af ON af.user_id = u.id
+	WHERE af.created_at >= NOW() - INTERVAL '30 days'
+	GROUP BY u.id, u.email
+	ORDER BY activity_count DESC
+	LIMIT 100;
+2026-05-26 03:03:22.334 IST [11702] postgres@appdb ERROR:  deadlock detected
+2026-05-26 03:03:22.334 IST [11702] postgres@appdb DETAIL:  Process 11702 waits for ShareLock on transaction 7828601; blocked by process 11703.
+	Process 11703 waits for ShareLock on transaction 7828600; blocked by process 11702.
+	Process 11702: UPDATE activity_feed SET processed = true WHERE id = 998812;
+	Process 11703: UPDATE activity_feed SET archived = true WHERE id = 998812;
+2026-05-26 03:03:22.334 IST [11702] postgres@appdb CONTEXT:  while updating tuple (42,2) in relation "activity_feed"
+2026-05-26 03:03:22.334 IST [11702] postgres@appdb STATEMENT:  UPDATE activity_feed SET processed = true WHERE id = 998812;
+2026-05-26 03:04:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.activity_feed": index scans: 0
+	pages: 0 removed, 82481 remain
+	tuples: 0 removed, 9284312 remain
+	system usage: CPU: user: 1.82 s, system: 0.21 s, elapsed: 4.881 s
+2026-05-26 03:05:11.119 IST [11801] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp11801.0", size 73400320
+2026-05-26 03:05:11.119 IST [11801] postgres@appdb WARNING:  temporary file size exceeds temp_file_limit (65536 kB)
+2026-05-26 03:05:14.882 IST [11801] postgres@appdb LOG:  duration: 34812.441 ms  statement: SELECT af.user_id, af.activity_type, DATE_TRUNC('day', af.created_at) AS day,
+	COUNT(*) AS event_count,
+	COUNT(*) FILTER (WHERE af.metadata->>'source' = 'mobile') AS mobile_events,
+	COUNT(*) FILTER (WHERE af.metadata->>'source' = 'web') AS web_events
+	FROM activity_feed af
+	WHERE af.created_at >= '2026-04-01'
+	GROUP BY af.user_id, af.activity_type, DATE_TRUNC('day', af.created_at)
+	ORDER BY af.user_id, day;
+2026-05-26 03:06:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 03:06:03.441 IST [2981] LOG:  checkpoint complete: wrote 1024 buffers (6.3%); 1 WAL file(s) added, 0 removed, 2 recycled; write=3.221 s, sync=0.020 s, total=3.441 s; sync files=50, longest=0.012 s, average=0.000 s; distance=19456 kB, estimate=19456 kB
+2026-05-26 03:07:18.441 IST [11901] postgres@appdb FATAL:  password authentication failed for user "migration_user"
+2026-05-26 03:07:18.441 IST [11901] postgres@appdb DETAIL:  Connection matched pg_hba.conf line 102: "host appdb migration_user 10.0.1.0/24 scram-sha-256"
+2026-05-26 03:08:29.334 IST [12001] postgres@appdb LOG:  duration: 6441.112 ms  statement: SELECT id, email, created_at,
+	ROW_NUMBER() OVER (PARTITION BY DATE_TRUNC('month', created_at) ORDER BY created_at) AS signup_rank
+	FROM users
+	WHERE created_at >= '2026-01-01'
+	ORDER BY created_at DESC;
+2026-05-26 03:09:14.882 IST [12002] postgres@appdb ERROR:  operator does not exist: text = integer
+2026-05-26 03:09:14.882 IST [12002] postgres@appdb LINE 1: SELECT * FROM users WHERE id = '123abc';
+2026-05-26 03:09:14.882 IST [12002] postgres@appdb HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+2026-05-26 03:10:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.ab_test_assignments": index scans: 1
+	pages: 124 removed, 14841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 48812 removed, 1824312 remain, 0 are dead but not yet removable, oldest xmin: 7828701
+	buffer usage: 44841 hits, 1512 misses, 1312 dirtied
+	avg read rate: 3.641 MB/s, avg write rate: 3.161 MB/s
+	system usage: CPU: user: 0.68 s, system: 0.13 s, elapsed: 2.781 s
+	WAL usage: 7612 records, 712 full page images, 4.0 MB generated
+2026-05-26 03:11:22.112 IST [12101] postgres@appdb LOG:  process 12101 still waiting for ShareLock on transaction 7828801 after 1000.003 ms
+2026-05-26 03:11:22.112 IST [12101] postgres@appdb HINT:  See server log for query details.
+2026-05-26 03:11:22.112 IST [12101] postgres@appdb STATEMENT:  UPDATE ab_test_assignments SET converted = true WHERE user_id = 5512 AND test_name = 'checkout_v2';
+2026-05-26 03:11:27.334 IST [12101] postgres@appdb LOG:  lock wait timeout: process 12101 still waiting for ShareLock on transaction 7828801 after 5221.881 ms
+2026-05-26 03:11:27.334 IST [12101] postgres@appdb ERROR:  canceling statement due to lock timeout
+2026-05-26 03:11:27.334 IST [12101] postgres@appdb STATEMENT:  UPDATE ab_test_assignments SET converted = true WHERE user_id = 5512 AND test_name = 'checkout_v2';
+2026-05-26 03:12:44.882 IST [12201] postgres@appdb LOG:  duration: 9881.441 ms  statement: SELECT test_name, variant,
+	COUNT(*) AS assignments,
+	SUM(CASE WHEN converted THEN 1 ELSE 0 END) AS conversions,
+	ROUND(100.0 * SUM(CASE WHEN converted THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS conversion_rate
+	FROM ab_test_assignments
+	WHERE assigned_at >= NOW() - INTERVAL '14 days'
+	GROUP BY test_name, variant
+	ORDER BY test_name, variant;
+2026-05-26 03:13:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 03:13:03.119 IST [2981] LOG:  checkpoint complete: wrote 561 buffers (3.4%); 0 WAL file(s) added, 0 removed, 1 recycled; write=2.901 s, sync=0.012 s, total=3.011 s; sync files=28, longest=0.006 s, average=0.000 s; distance=9216 kB, estimate=10240 kB
+2026-05-26 03:14:11.334 IST [12301] postgres@appdb ERROR:  deadlock detected
+2026-05-26 03:14:11.334 IST [12301] postgres@appdb DETAIL:  Process 12301 waits for ShareLock on transaction 7828901; blocked by process 12302.
+	Process 12302 waits for ShareLock on transaction 7828900; blocked by process 12301.
+	Process 12301: UPDATE ab_tests SET participant_count = participant_count + 1 WHERE name = 'checkout_v2';
+	Process 12302: UPDATE ab_tests SET last_assignment = NOW() WHERE name = 'checkout_v2';
+2026-05-26 03:14:11.334 IST [12301] postgres@appdb CONTEXT:  while updating tuple (1,1) in relation "ab_tests"
+2026-05-26 03:14:11.334 IST [12301] postgres@appdb STATEMENT:  UPDATE ab_tests SET participant_count = participant_count + 1 WHERE name = 'checkout_v2';
+2026-05-26 03:15:18.882 IST [12401] postgres@appdb LOG:  duration: 5812.334 ms  statement: SELECT at.name, at.start_date, at.end_date, at.status,
+	COUNT(DISTINCT ata.user_id) AS total_participants
+	FROM ab_tests at
+	JOIN ab_test_assignments ata ON ata.test_name = at.name
+	WHERE at.status = 'running'
+	GROUP BY at.name, at.start_date, at.end_date, at.status;
+2026-05-26 03:16:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.page_views": index scans: 3
+	pages: 4812 removed, 124841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1984812 removed, 18284312 remain, 0 are dead but not yet removable, oldest xmin: 7828912
+	buffer usage: 488841 hits, 14812 misses, 14812 dirtied
+	avg read rate: 9.412 MB/s, avg write rate: 9.412 MB/s
+	system usage: CPU: user: 6.41 s, system: 1.28 s, elapsed: 12.841 s
+	WAL usage: 64812 records, 8841 full page images, 32.1 MB generated
+2026-05-26 03:18:29.441 IST [12501] postgres@appdb LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp12501.0", size 83886080
+2026-05-26 03:18:29.441 IST [12501] postgres@appdb WARNING:  temporary file size exceeds temp_file_limit (65536 kB)
+2026-05-26 03:18:33.882 IST [12501] postgres@appdb LOG:  duration: 41284.112 ms  statement: SELECT pv.path, DATE_TRUNC('hour', pv.viewed_at) AS hour,
+	COUNT(*) AS views, COUNT(DISTINCT pv.user_id) AS unique_visitors,
+	AVG(pv.time_on_page_seconds) AS avg_time_on_page
+	FROM page_views pv
+	WHERE pv.viewed_at >= '2026-05-25'
+	GROUP BY pv.path, DATE_TRUNC('hour', pv.viewed_at)
+	ORDER BY views DESC;
+2026-05-26 03:19:00.001 IST [1024] postgres@appdb LOG:  automatic analyze of table "appdb.public.page_views": index scans: 0
+	pages: 0 removed, 124841 remain
+	tuples: 0 removed, 18284312 remain
+	system usage: CPU: user: 2.81 s, system: 0.32 s, elapsed: 7.441 s
+2026-05-26 03:20:11.334 IST [12601] postgres@appdb ERROR:  deadlock detected
+2026-05-26 03:20:11.334 IST [12601] postgres@appdb DETAIL:  Process 12601 waits for ShareLock on transaction 7829101; blocked by process 12602.
+	Process 12602 waits for ShareLock on transaction 7829100; blocked by process 12601.
+	Process 12601: UPDATE daily_metrics SET page_view_count = page_view_count + 1 WHERE metric_date = CURRENT_DATE;
+	Process 12602: UPDATE daily_metrics SET unique_visitor_count = unique_visitor_count + 1 WHERE metric_date = CURRENT_DATE;
+2026-05-26 03:20:11.334 IST [12601] postgres@appdb CONTEXT:  while updating tuple (0,1) in relation "daily_metrics"
+2026-05-26 03:20:11.334 IST [12601] postgres@appdb STATEMENT:  UPDATE daily_metrics SET page_view_count = page_view_count + 1 WHERE metric_date = CURRENT_DATE;
+2026-05-26 03:21:00.003 IST [2981] LOG:  checkpoint starting: time
+2026-05-26 03:21:03.441 IST [2981] LOG:  checkpoint complete: wrote 1312 buffers (8.0%); 2 WAL file(s) added, 0 removed, 3 recycled; write=3.112 s, sync=0.024 s, total=3.441 s; sync files=62, longest=0.014 s, average=0.000 s; distance=24576 kB, estimate=24576 kB
+2026-05-26 03:22:44.882 IST [12701] postgres@appdb LOG:  duration: 12441.334 ms  statement: SELECT metric_date, page_view_count, unique_visitor_count,
+	session_count, conversion_count,
+	ROUND(100.0 * conversion_count / NULLIF(unique_visitor_count, 0), 2) AS conversion_rate
+	FROM daily_metrics
+	WHERE metric_date >= CURRENT_DATE - 30
+	ORDER BY metric_date DESC;
+2026-05-26 03:23:14.441 IST [12702] postgres@appdb FATAL:  terminating connection due to administrator command
+2026-05-26 03:23:14.441 IST [12702] postgres@appdb CONTEXT:  while idle in transaction
+2026-05-26 03:24:00.001 IST [1024] postgres@appdb LOG:  automatic vacuum of table "appdb.public.daily_metrics": index scans: 1
+	pages: 0 removed, 2841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 4812 removed, 184312 remain, 0 are dead but not yet removable, oldest xmin: 7829201
+	buffer usage: 8841 hits, 312 misses, 212 dirtied
+	avg read rate: 1.641 MB/s, avg write rate: 1.121 MB/s
+	system usage: CPU: user: 0.21 s, system: 0.03 s, elapsed: 1.201 s
+	WAL usage: 2012 records, 148 full page images, 0.8 MB generated
